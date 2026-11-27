@@ -70,19 +70,31 @@ const resultsSummary = (
 };
 
 interface ReportsDirectoryPageProps {
-  reportType: ReportType;
+  reportType?: ReportType;
+  isReunited?: boolean;
 }
 
 export function ReportsDirectoryPage({
   reportType,
+  isReunited = false,
 }: ReportsDirectoryPageProps) {
-  const content = CONTENT[reportType];
+  const content = isReunited
+    ? {
+        title: 'Reunited Pets',
+        subtitle: 'Pets reunited with their families.',
+        loading: 'Loading reunited pets...',
+        noun: 'reunited pets',
+        cta: '',
+        ctaTo: '',
+        tone: 'lost' as const,
+      }
+    : CONTENT[reportType ?? 'LOST'];
   const { filters, page, updateFilters, clearFilters, setPage } =
     useReportFilters();
   const query = useReports({
-    type: reportType,
     ...filters,
     type: reportType,
+    status: isReunited ? 'REUNITED' : 'ACTIVE',
     // Page 1 is the API's default: leave it out so the request stays short
     page: page > 1 ? page : undefined,
     limit: REPORTS_PER_PAGE,
@@ -116,15 +128,17 @@ export function ReportsDirectoryPage({
           <h1 style={textStyles.pageTitle}>{content.title}</h1>
           <p style={textStyles.pageSubtitle}>{content.subtitle}</p>
         </div>
-        <Link
-          to={content.ctaTo}
-          className={`directory-cta directory-cta--${content.tone}`}
-        >
-          <Icon
-            name={content.tone === 'lost' ? 'add_alert' : 'add_location_alt'}
-          />
-          {content.cta}
-        </Link>
+        {!isReunited && (
+          <Link
+            to={content.ctaTo}
+            className={`directory-cta directory-cta--${content.tone}`}
+          >
+            <Icon
+              name={content.tone === 'lost' ? 'add_alert' : 'add_location_alt'}
+            />
+            {content.cta}
+          </Link>
+        )}
       </div>
 
       <ReportFilters
@@ -173,7 +187,11 @@ export function ReportsDirectoryPage({
               </div>
             ) : (
               <>
-                <ReportGrid reports={data.reports} reportType={reportType} />
+                <ReportGrid
+                  reports={data.reports}
+                  reportType={reportType}
+                  isReunited={isReunited}
+                />
                 <Pagination
                   page={data.page}
                   totalPages={data.totalPages}

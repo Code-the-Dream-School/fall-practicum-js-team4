@@ -25,11 +25,27 @@ const EMPTY = {
 
 interface ReportGridProps {
   reports: PublicReport[];
-  reportType: ReportType;
+  reportType?: ReportType;
+  isReunited?: boolean;
 }
 
-export function ReportGrid({ reports, reportType }: ReportGridProps) {
+export function ReportGrid({
+  reports,
+  reportType,
+  isReunited = false,
+}: ReportGridProps) {
   if (reports.length === 0) {
+    if (isReunited) {
+      return (
+        <div className="reports-empty">
+          <Icon name="pets" />
+          <h2>No reunited pets yet</h2>
+          <p>Pets reunited with their families will appear here.</p>
+        </div>
+      );
+    }
+    if (!reportType) return null;
+
     const empty = EMPTY[reportType];
     return (
       <div className="reports-empty">
