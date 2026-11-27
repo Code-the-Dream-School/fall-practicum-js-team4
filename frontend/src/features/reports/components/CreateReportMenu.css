@@ -1,0 +1,102 @@
+/* "File New Report" button + Lost pet / Found pet menu */
+.create-report-menu {
+  position: relative;
+}
+
+.create-report-menu__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 8px;
+  background-color: var(--color-primary);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--color-primary) 35%, transparent);
+  color: var(--color-on-primary);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.create-report-menu__trigger:hover,
+.create-report-menu__trigger[aria-expanded='true'] {
+  box-shadow: 0 0 24px color-mix(in srgb, var(--color-primary) 55%, transparent);
+}
+
+.create-report-menu__trigger:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.create-report-menu__list {
+  position: absolute;
+  right: 0;
+  z-index: 70;
+  min-width: 180px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid color-mix(in srgb, var(--color-on-surface) 12%, transparent);
+  border-radius: 8px;
+  background-color: var(--color-surface-high);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.create-report-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  color: var(--color-on-surface);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.create-report-menu__item--lost .material-symbols-outlined {
+  color: var(--color-primary);
+}
+
+.create-report-menu__item--found .material-symbols-outlined {
+  color: var(--color-secondary);
+}
+
+.create-report-menu__item:hover,
+.create-report-menu__item:focus {
+  outline: none;
+  background-color: color-mix(
+    in srgb,
+    var(--color-on-surface) 10%,
+    transparent
+  );
+}
+
+/* Navbar: the menu opens below the button */
+.create-report-menu--navbar .create-report-menu__list {
+  top: calc(100% + 8px);
+}
+
+/* Mobile: round button above the bottom nav (64px = layout.bottomNavHeight),
+   the menu opens above it */
+.create-report-menu--fab {
+  position: fixed;
+  right: 16px;
+  bottom: calc(64px + 16px);
+  z-index: 60;
+}
+
+.create-report-menu--fab .create-report-menu__trigger {
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border-radius: 50%;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.create-report-menu--fab .create-report-menu__list {
+  bottom: calc(100% + 8px);
+}
