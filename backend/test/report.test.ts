@@ -1116,7 +1116,7 @@ describe("GET /api/reports/:id/public", () => {
 
     expect(prisma.petReport.findFirst).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { petReportId: reportId, status: "ACTIVE" },
+        where: { petReportId: reportId, status: { in: ["ACTIVE", "REUNITED"] } },
       }),
     );
   });
@@ -1182,7 +1182,7 @@ describe("GET /api/reports/:id/public", () => {
     expect(res.body.code).toBe("NOT_FOUND");
   });
 
-  it("returns 404 for a REUNITED report, including for its owner", async () => {
+  it("allows visitors and the owner to view a REUNITED report (200)", async () => {
     const updated = await ownerAgent.patch(`/api/reports/${reportId}`).send({ status: "REUNITED" });
 
     expect(updated.status).toBe(200);
@@ -1190,8 +1190,10 @@ describe("GET /api/reports/:id/public", () => {
     const guestRes = await request(app).get(`/api/reports/${reportId}/public`);
     const ownerRes = await ownerAgent.get(`/api/reports/${reportId}/public`);
 
-    expect(guestRes.status).toBe(404);
-    expect(ownerRes.status).toBe(404);
+    expect(guestRes.status).toBe(200);
+    expect(ownerRes.status).toBe(200);
+    expect(guestRes.body.data.status).toBe("REUNITED");
+    expect(ownerRes.body.data.status).toBe("REUNITED");
   });
 
   it.each(["abc", "0", "-1", "2147483648"])(
