@@ -28,6 +28,10 @@ export function AppRoutes() {
           path={PATHS.foundPets}
           element={<ReportsDirectoryPage key="found" reportType="FOUND" />}
         />
+        <Route
+          path={PATHS.reunitedPets}
+          element={<ReportsDirectoryPage key="reunited" isReunited />}
+        />
         <Route path={PATHS.petDetails(':id')} element={<PetDetailsPage />} />
         <Route path={PATHS.analytics} element={<AnalyticsPage />} />
         <Route path={PATHS.login} element={<LoginPage />} />
