@@ -80,7 +80,7 @@ export function ReportsDirectoryPage({
 }: ReportsDirectoryPageProps) {
   const content = isReunited
     ? {
-        title: 'Reunited Pets',
+        title: 'Reunited Pets Directory',
         subtitle: 'Pets reunited with their families.',
         loading: 'Loading reunited pets...',
         noun: 'reunited pets',

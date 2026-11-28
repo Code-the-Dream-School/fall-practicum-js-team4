@@ -599,7 +599,7 @@ describe('Reunited pets directory', () => {
       await screen.findByRole('heading', { name: 'Mary Lu' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: 'Reunited Pets' }),
+      screen.getByRole('heading', { name: 'Reunited Pets Directory' }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole('heading', { name: 'Found cat' }),
