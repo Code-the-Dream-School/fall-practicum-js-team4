@@ -13,9 +13,17 @@ describe('BottomNav', () => {
     expect(
       screen.getByRole('navigation', { name: /mobile navigation/i }),
     ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /home/i })).toHaveAttribute(
+      'href',
+      '/',
+    );
     expect(screen.getByRole('link', { name: /lost/i })).toHaveAttribute(
       'href',
       '/lost-pets',
+    );
+    expect(screen.getByRole('link', { name: /found/i })).toHaveAttribute(
+      'href',
+      '/found-pets',
     );
     expect(screen.getByRole('link', { name: /profile/i })).toHaveAttribute(
       'href',
