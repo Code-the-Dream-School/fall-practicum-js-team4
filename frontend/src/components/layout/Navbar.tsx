@@ -95,6 +95,9 @@ export function Navbar({ isMobile }: NavbarProps) {
             <NavLink to={PATHS.foundPets} style={navLinkStyle}>
               Found Pets
             </NavLink>
+            <NavLink to={PATHS.reunitedPets} style={navLinkStyle}>
+              Reunited Pets
+            </NavLink>
             <NavLink to={PATHS.analytics} style={navLinkStyle}>
               Analytics
             </NavLink>
