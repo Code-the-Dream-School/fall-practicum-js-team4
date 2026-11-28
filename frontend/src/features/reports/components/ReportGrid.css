@@ -333,9 +333,14 @@
 .report-card--reunited {
   --status-color: var(--color-success);
 }
+
 .report-card--reunited .report-card__badge {
   background-color: var(--color-success);
   color: var(--color-on-success);
+}
+
+.report-card--reunited .report-card__actions {
+  grid-template-columns: 1fr;
 }
 
 .reports-empty {
