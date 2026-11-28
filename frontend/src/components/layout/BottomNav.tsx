@@ -73,6 +73,10 @@ export function BottomNav() {
           <Icon name="radar" />
           <span>Found</span>
         </NavLink>
+        <NavLink to={PATHS.reunitedPets} style={tabStyle}>
+          <Icon name="favorite" />
+          <span>Reunited</span>
+        </NavLink>
         <NavLink to={PATHS.analytics} style={tabStyle}>
           <Icon name="insights" />
           <span>Analytics</span>
