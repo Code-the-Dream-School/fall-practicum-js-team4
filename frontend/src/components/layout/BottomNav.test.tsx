@@ -25,5 +25,9 @@ describe('BottomNav', () => {
       'href',
       '/report-pet',
     );
+    expect(screen.getByRole('link', { name: /reunited/i })).toHaveAttribute(
+      'href',
+      '/reunited-pets',
+    );
   });
 });
