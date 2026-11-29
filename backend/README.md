@@ -202,10 +202,11 @@ Request and response formats: Swagger UI at `/api/docs` (`docs/openapi.yaml`).
   becomes `CLOSED`, with an optional JSON body `{ "reason": ... }` (another body
   type is a `415`) (`NO_LONGER_SEARCHING`,
   `TAKEN_TO_SHELTER`, `REHOMED`, `OWNER_NOT_FOUND`, `DUPLICATE`, `OTHER`) stored
-  as `closeReason`. Works on `ACTIVE` and `REUNITED` reports; closing a closed
-  report changes nothing and returns it as it is. Closed is final: `PATCH /:id`
-  can still edit other fields but not the status (`409 REPORT_CLOSED`). Closed
-  reports leave the public list and stay in `GET /mine`.
+  as `closeReason`. Only `ACTIVE` reports are closed; a closed or reunited report
+  is returned as it is, unchanged (a reunion stays a reunion in the analytics).
+  Closed is final: `PATCH /:id` can still edit other fields but not the status
+  (`409 REPORT_CLOSED`). Closed reports leave the public list and stay in
+  `GET /mine`.
 - Photos are uploaded as files with `multipart/form-data` (see below). Photo
   URLs in a JSON body are a `400`. Reports return
   `photos: [{ petPhotoId, imageUrl, createdAt }]`; Cloudinary's `publicId` is

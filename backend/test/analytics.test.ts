@@ -1,4 +1,5 @@
 import request from "supertest";
+import { PetType } from "@prisma/client";
 import app from "../src/app";
 import type { FakePrisma, FakeReport } from "./helpers/fakePrisma";
 
@@ -105,6 +106,17 @@ describe("GET /api/analytics", () => {
     const { reunionRate } = (await getAnalytics()).body.data;
 
     expect(reunionRate).toEqual({ reunited: 1, resolved: 1, rate: 1 });
+  });
+
+  it("lists exactly the pet types in the schema, and counts every one of them", async () => {
+    for (const petType of Object.values(PetType)) addReport({ petType });
+
+    const { byPetType } = (await getAnalytics()).body.data;
+
+    expect(Object.keys(byPetType).sort()).toEqual(Object.values(PetType).sort());
+    for (const petType of Object.values(PetType)) {
+      expect(byPetType[petType]).toEqual({ ...zeros, activeLost: 1 });
+    }
   });
 
   it("breaks the counts down by pet type, listing every type", async () => {

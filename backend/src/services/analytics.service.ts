@@ -1,11 +1,13 @@
-import type { PetType } from "@prisma/client";
+import { PetType } from "@prisma/client";
 import prisma from "../config/prisma";
 
 // Public totals for the analytics page. Counts only: no report, user or
 // location details, so anyone may see them.
 
 export const RECENT_DAYS = 30;
-const PET_TYPES: PetType[] = ["DOG", "CAT", "BIRD", "OTHER"];
+// From the schema's enum, so a pet type added there is counted here too
+// (a hand-written list would miss it and the endpoint would crash)
+const PET_TYPES = Object.values(PetType);
 
 export interface StatusCounts {
   activeLost: number;

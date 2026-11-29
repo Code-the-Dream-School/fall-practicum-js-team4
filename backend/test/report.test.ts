@@ -830,7 +830,7 @@ describe("PATCH /api/reports/:id", () => {
       });
       expect(stored().status).toBe("CLOSED");
       expect(prisma.petReport.update).toHaveBeenCalledWith({
-        where: { petReportId: myReportId, status: { not: "CLOSED" } },
+        where: { petReportId: myReportId, status: "ACTIVE" },
         data: { status: "CLOSED", closeReason: null, resolvedAt: expect.any(Date) },
         include: REPORT_INCLUDE,
       });
@@ -861,13 +861,20 @@ describe("PATCH /api/reports/:id", () => {
       expect(res.body.data).toMatchObject({ reportType: "FOUND", status: "CLOSED" });
     });
 
-    it("closes a REUNITED report (200)", async () => {
+    // A reunion is the better ending: closing it would count it as a closure
+    // in the analytics and overwrite when it was reunited
+    it("leaves a REUNITED report as it is, and returns it (200)", async () => {
       await agent.patch(`/api/reports/${myReportId}`).send({ status: "REUNITED" });
+      const reunitedAt = stored().resolvedAt;
+      jest.clearAllMocks();
 
       const res = await close(myReportId, { reason: "DUPLICATE" });
 
       expect(res.status).toBe(200);
-      expect(stored()).toMatchObject({ status: "CLOSED", closeReason: "DUPLICATE" });
+      expect(res.body.data.status).toBe("REUNITED");
+      expect(res.body.data.closeReason ?? null).toBeNull();
+      expect(prisma.petReport.update).not.toHaveBeenCalled();
+      expect(stored()).toMatchObject({ status: "REUNITED", resolvedAt: reunitedAt });
     });
 
     it("changes nothing when the report is already closed, not even the reason (200)", async () => {
@@ -1006,6 +1013,22 @@ describe("PATCH /api/reports/:id", () => {
           distinctiveFeatures: "Taken in by a neighbour",
         });
       });
+    });
+
+    // Read as ACTIVE, but marked reunited (another tab) before the close writes
+    it("doesn't close a report that was reunited between reading and writing (200)", async () => {
+      prisma.petReport.findUnique.mockImplementationOnce(async () => {
+        const before = { ...stored(), status: "ACTIVE" };
+        Object.assign(stored(), { status: "REUNITED", resolvedAt: new Date(0) });
+        return before;
+      });
+
+      const res = await close(myReportId, { reason: "OTHER" });
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.status).toBe("REUNITED");
+      expect(res.body.data.closeReason ?? null).toBeNull();
+      expect(stored()).toMatchObject({ status: "REUNITED", resolvedAt: new Date(0) });
     });
 
     // Two requests at once (two tabs, a double click): the report is read as

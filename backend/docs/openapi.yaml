@@ -787,9 +787,10 @@ paths:
       description: >-
         Ends a LOST or FOUND report without a reunion, optionally with a reason
         sent as JSON (any other body is a 415).
-        Works on ACTIVE and REUNITED reports. Closing a report that is already
-        closed changes nothing (its reason stays as it was) and returns it as it
-        is. Closed reports no longer appear in `GET /api/reports`; they stay in
+        Only ACTIVE reports are closed. A report that is already closed (its reason
+        stays as it was) or reunited (a reunion is the better ending, and stays in
+        the analytics) is returned as it is, unchanged.
+        Closed reports no longer appear in `GET /api/reports`; they stay in
         `GET /api/reports/mine`. Only the owner can close a report.
         Sent with `Cache-Control: private, no-store`.
       security:
