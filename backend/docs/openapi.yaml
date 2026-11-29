@@ -866,8 +866,10 @@ paths:
       security: []
       summary: Report totals, reunion rate, pet types and the last 30 days
       description: |
-        Public: totals only, no report, user or location details. Cached for 60 seconds
-        (`Cache-Control: public, max-age=60`).
+        Public: totals only, no report, user or location details. The server counts
+        once a minute and returns the same result to every request in that minute, so
+        numbers can be up to 60 seconds behind (`Cache-Control: public, max-age=60`;
+        send the ETag in `If-None-Match` to get a 304 while it hasn't changed).
 
         - `counts`: ACTIVE reports by type, and REUNITED and CLOSED reports of both types.
         - `reunionRate`: of the reports that ended (REUNITED + CLOSED), the share that were

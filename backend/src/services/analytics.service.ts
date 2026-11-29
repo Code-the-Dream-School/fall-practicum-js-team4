@@ -1,4 +1,4 @@
-import { PetType } from "@prisma/client";
+import { PetType, type ReportStatus, type ReportType } from "@prisma/client";
 import prisma from "../config/prisma";
 
 // Public totals for the analytics page. Counts only: no report, user or
@@ -41,11 +41,21 @@ export interface Analytics {
 
 const emptyCounts = (): StatusCounts => ({ activeLost: 0, activeFound: 0, reunited: 0, closed: 0 });
 
-// Which counter a report adds to
-const counterFor = (reportType: string, status: string): keyof StatusCounts => {
-  if (status === "REUNITED") return "reunited";
-  if (status === "CLOSED") return "closed";
-  return reportType === "LOST" ? "activeLost" : "activeFound";
+// Which counter a report adds to. A status added to the schema later makes
+// `never` fail to compile, so it can't be counted as active by mistake
+const counterFor = (reportType: ReportType, status: ReportStatus): keyof StatusCounts => {
+  switch (status) {
+    case "REUNITED":
+      return "reunited";
+    case "CLOSED":
+      return "closed";
+    case "ACTIVE":
+      return reportType === "LOST" ? "activeLost" : "activeFound";
+    default: {
+      const unknown: never = status;
+      throw new Error(`Unknown report status: ${String(unknown)}`);
+    }
+  }
 };
 
 export const getAnalytics = async (now = new Date()): Promise<Analytics> => {
@@ -103,4 +113,31 @@ export const getAnalytics = async (now = new Date()): Promise<Analytics> => {
     },
     generatedAt: now,
   };
+};
+
+// The page is public and the numbers change slowly, so every visitor in the
+// same minute shares one result: one set of queries per minute instead of one
+// per request, and an identical body, so Express's ETag lets browsers get 304s.
+// Per server process; after a status change the page can be up to a minute behind.
+export const CACHE_MS = 60 * 1000;
+let cached: { result: Promise<Analytics>; expiresAt: number } | null = null;
+
+export const getCachedAnalytics = (): Promise<Analytics> => {
+  const now = Date.now();
+  if (!cached || now >= cached.expiresAt) {
+    // The promise is stored, so requests that arrive while it's being counted
+    // wait for the same result instead of starting their own queries
+    const result = getAnalytics(new Date(now));
+    cached = { result, expiresAt: now + CACHE_MS };
+    // Don't keep a failure for a minute: the next request tries again
+    result.catch(() => {
+      if (cached?.result === result) cached = null;
+    });
+  }
+  return cached.result;
+};
+
+// For tests
+export const clearAnalyticsCache = () => {
+  cached = null;
 };

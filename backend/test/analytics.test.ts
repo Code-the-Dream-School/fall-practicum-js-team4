@@ -1,6 +1,7 @@
 import request from "supertest";
 import { PetType } from "@prisma/client";
 import app from "../src/app";
+import { CACHE_MS, clearAnalyticsCache } from "../src/services/analytics.service";
 import type { FakePrisma, FakeReport } from "./helpers/fakePrisma";
 
 process.env.JWT_SECRET = "test-secret";
@@ -40,6 +41,8 @@ beforeEach(() => {
   prisma._users.length = 0;
   prisma._reports.length = 0;
   jest.clearAllMocks();
+  // Each test starts without the minute-long server cache
+  clearAnalyticsCache();
 });
 
 describe("GET /api/analytics", () => {
@@ -172,6 +175,62 @@ describe("GET /api/analytics", () => {
       const since = new Date(last30Days.since).getTime();
       expect(new Date(generatedAt).getTime() - since).toBe(30 * DAY);
       expect(since).toBeGreaterThanOrEqual(before - 30 * DAY);
+    });
+  });
+
+  describe("server cache", () => {
+    // Moves the clock the cache reads
+    let clock: jest.SpyInstance<number, []>;
+    const realNow = Date.now();
+    beforeEach(() => {
+      clock = jest.spyOn(Date, "now").mockReturnValue(realNow);
+    });
+    afterEach(() => clock.mockRestore());
+
+    it("serves the same result for a minute, then counts again", async () => {
+      addReport({});
+      const first = (await getAnalytics()).body.data;
+
+      addReport({});
+      clock.mockReturnValue(realNow + CACHE_MS - 1);
+      const cachedResult = (await getAnalytics()).body.data;
+      clock.mockReturnValue(realNow + CACHE_MS);
+      const fresh = (await getAnalytics()).body.data;
+
+      expect(cachedResult).toEqual(first);
+      expect(cachedResult.counts.activeLost).toBe(1);
+      expect(fresh.counts.activeLost).toBe(2);
+      expect(fresh.generatedAt).not.toBe(first.generatedAt);
+    });
+
+    it("runs one set of queries for requests that arrive together", async () => {
+      await Promise.all([getAnalytics(), getAnalytics(), getAnalytics()]);
+
+      // 3 groupBy queries for one count, not 9
+      expect(prisma.petReport.groupBy).toHaveBeenCalledTimes(3);
+    });
+
+    it("doesn't keep a failure: the next request counts again", async () => {
+      const error = jest.spyOn(console, "error").mockImplementation(() => {});
+      prisma.petReport.groupBy.mockRejectedValueOnce(new Error("database down"));
+
+      const failed = await getAnalytics();
+      const retried = await getAnalytics();
+
+      expect(failed.status).toBe(500);
+      expect(retried.status).toBe(200);
+      error.mockRestore();
+    });
+
+    it("lets a browser revalidate with its ETag (304) while the result is cached", async () => {
+      const first = await getAnalytics();
+      // Within the minute, a new report doesn't change the cached body
+      addReport({});
+
+      const again = await getAnalytics().set("If-None-Match", first.headers.etag);
+
+      expect(first.headers.etag).toBeDefined();
+      expect(again.status).toBe(304);
     });
   });
 

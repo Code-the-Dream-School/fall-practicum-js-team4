@@ -267,7 +267,12 @@ so `npm test` needs no Cloudinary account.
 
 `GET /api/analytics` (public) returns totals for the analytics page: counts by
 status, the reunion rate, the same counts per pet type, and the last 30 days.
-No report or user details. Cached for 60 seconds.
+No report or user details.
+
+The server counts once a minute and gives every request in that minute the
+same result (browsers may also cache it for 60 seconds, and revalidate with
+the ETag for a `304`). So after a report is reunited or closed, the numbers can
+be up to a minute behind. The cache is per server process.
 
 | Field         | Meaning                                                                                                     |
 | ------------- | ----------------------------------------------------------------------------------------------------------- |
@@ -278,7 +283,10 @@ No report or user details. Cached for 60 seconds.
 
 "Reunited or closed since" uses `resolvedAt`, which the report endpoints set
 when a report becomes `REUNITED` or `CLOSED` (and clear if it goes back to
-`ACTIVE`), so editing an old report doesn't count as a new reunion.
+`ACTIVE`), so editing an old report doesn't count as a new reunion. Reports
+resolved before the column existed got their `updatedAt` as `resolvedAt` in the
+migration: exact unless they were edited after being resolved, so their place
+in "the last 30 days" is an estimate.
 
 ## API conventions
 
