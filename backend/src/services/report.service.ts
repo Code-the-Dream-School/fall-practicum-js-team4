@@ -295,6 +295,12 @@ export const updateReport = async (
 
   const updateData: Prisma.PetReportUpdateInput = { ...fields };
 
+  // Record when the report was resolved: now when it becomes REUNITED,
+  // cleared when it goes back to ACTIVE, kept when the status stays the same
+  if (changesStatus && data.status !== existing.status) {
+    updateData.resolvedAt = data.status === "REUNITED" ? new Date() : null;
+  }
+
   for (const field of NULLABLE_TEXT_FIELDS) {
     if (field in fields) {
       updateData[field] = fields[field] || null;
@@ -412,7 +418,7 @@ export const closeReport = async (
       // Only if still not closed: a close that happened since (another tab,
       // a double click) wins, and its reason isn't overwritten
       where: { petReportId, status: { not: "CLOSED" } },
-      data: { status: "CLOSED", closeReason: reason ?? null },
+      data: { status: "CLOSED", closeReason: reason ?? null, resolvedAt: new Date() },
       include: REPORT_INCLUDE,
     });
   } catch (err) {

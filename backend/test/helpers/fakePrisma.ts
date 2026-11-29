@@ -311,6 +311,42 @@ export const createFakePrisma = () => {
         async ({ where }: { where?: FindManyWhere } = {}) =>
           reports.filter((r) => matchesReportWhere(r, where)).length,
       ),
+      // Only what the analytics query uses: `by` fields, `_count: { _all }`,
+      // and where conditions that are a value, { in: [...] } or { gte: Date }
+      groupBy: jest.fn(
+        async ({
+          by,
+          where = {},
+        }: {
+          by: string[];
+          where?: Record<string, unknown>;
+          _count: { _all: true };
+        }) => {
+          const matches = (report: FakeReport) =>
+            Object.entries(where).every(([field, filter]) => {
+              const value = report[field];
+              if (filter && typeof filter === "object" && "in" in filter) {
+                return (filter as { in: unknown[] }).in.includes(value);
+              }
+              if (filter && typeof filter === "object" && "gte" in filter) {
+                return value instanceof Date && value >= (filter as { gte: Date }).gte;
+              }
+              return value === filter;
+            });
+          const groups = new Map<string, Record<string, unknown> & { _count: { _all: number } }>();
+          for (const report of reports.filter(matches)) {
+            const key = by.map((field) => String(report[field])).join("|");
+            const group =
+              groups.get(key) ??
+              Object.assign(Object.fromEntries(by.map((field) => [field, report[field]])), {
+                _count: { _all: 0 },
+              });
+            group._count._all++;
+            groups.set(key, group);
+          }
+          return [...groups.values()];
+        },
+      ),
       // Filters by where conditions, sorts newest first, and
       // applies skip/take/select/include like the real Prisma query
       findMany: jest.fn(

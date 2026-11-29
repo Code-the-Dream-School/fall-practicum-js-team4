@@ -831,7 +831,7 @@ describe("PATCH /api/reports/:id", () => {
       expect(stored().status).toBe("CLOSED");
       expect(prisma.petReport.update).toHaveBeenCalledWith({
         where: { petReportId: myReportId, status: { not: "CLOSED" } },
-        data: { status: "CLOSED", closeReason: null },
+        data: { status: "CLOSED", closeReason: null, resolvedAt: expect.any(Date) },
         include: REPORT_INCLUDE,
       });
       expect(res.headers["cache-control"]).toBe("private, no-store");

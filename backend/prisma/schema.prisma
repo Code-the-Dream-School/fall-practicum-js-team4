@@ -91,6 +91,9 @@ model PetReport {
   reportType          ReportType   @map("report_type")
   status              ReportStatus @default(ACTIVE)
   closeReason         CloseReason? @map("close_reason")
+  // When the report became REUNITED or CLOSED; null while ACTIVE. Not
+  // updatedAt, which changes on every edit
+  resolvedAt          DateTime?    @map("resolved_at")
   createdAt           DateTime     @default(now()) @map("created_at")
   updatedAt           DateTime     @updatedAt @map("updated_at")
 

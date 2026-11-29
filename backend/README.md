@@ -262,6 +262,23 @@ Use `accept="image/jpeg,image/png,image/webp"` on the file input: iPhones then
 send JPEG instead of HEIC, which the server can't read. Tests mock Cloudinary,
 so `npm test` needs no Cloudinary account.
 
+## Analytics
+
+`GET /api/analytics` (public) returns totals for the analytics page: counts by
+status, the reunion rate, the same counts per pet type, and the last 30 days.
+No report or user details. Cached for 60 seconds.
+
+| Field         | Meaning                                                                                                     |
+| ------------- | ----------------------------------------------------------------------------------------------------------- |
+| `counts`      | `activeLost`, `activeFound`, and `reunited` / `closed` reports of both types                                |
+| `reunionRate` | `reunited / (reunited + closed)`: of the reports that ended, the share reunited. `null` until one has ended |
+| `byPetType`   | The same four counts for `DOG`, `CAT`, `BIRD` and `OTHER` (always all four)                                 |
+| `last30Days`  | Reports created since `since`, and reports reunited or closed since then                                    |
+
+"Reunited or closed since" uses `resolvedAt`, which the report endpoints set
+when a report becomes `REUNITED` or `CLOSED` (and clear if it goes back to
+`ACTIVE`), so editing an old report doesn't count as a new reunion.
+
 ## API conventions
 
 Every response uses the same envelope:
