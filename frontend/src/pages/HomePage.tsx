@@ -17,6 +17,7 @@ import { ReportsMap } from '../features/reports/components/ReportsMap';
 import './HomePage.css';
 import { Link } from 'react-router';
 import { PATHS } from '../app/paths';
+import heroImage from '../assets/paw-radar-hero-2.png';
 
 export function HomePage() {
   const { filters, page, updateFilters, clearFilters, setPage } =
@@ -32,38 +33,45 @@ export function HomePage() {
   const filtered = hasActiveFilters(filters);
 
   return (
-    <section style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <section
+      className="home-page"
+      style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
+    >
       <header className="home-hero">
-        <p className="home-hero__label">
-          <span className="home-hero__dot" aria-hidden="true" />
-          Community pet alert network
-        </p>
-        <h1 className="home-hero__title">
-          Reuniting Lost Pets <span>with Their Families</span>
-        </h1>
+        <div className="home-hero-content">
+          <p className="home-hero__label">
+            <span className="home-hero__dot" aria-hidden="true" />
+            Community pet alert network
+          </p>
+          <h1 className="home-hero__title">
+            Reuniting Lost Pets <span>with Their Families</span>
+          </h1>
 
-        <p className="home-hero__description">
-          Report lost or found pets and help bring them home.
-        </p>
+          <p className="home-hero__description">
+            Report lost or found pets and help bring them home.
+          </p>
+
+          <div className="home-report-actions">
+            <Link
+              to={PATHS.reportLost}
+              className="directory-cta directory-cta--lost"
+            >
+              <Icon name="warning" />
+              Report a Lost Pet
+            </Link>
+
+            <Link
+              to={PATHS.reportFound}
+              className="directory-cta directory-cta--found"
+            >
+              <Icon name="search" />
+              Report a Found Pet
+            </Link>
+          </div>
+        </div>
+
+        <img className="home-hero-image" src={heroImage} alt="" />
       </header>
-
-      <div className="home-report-actions">
-        <Link
-          to={PATHS.reportLost}
-          className="directory-cta directory-cta--lost"
-        >
-          <Icon name="warning" />
-          Report a Lost Pet
-        </Link>
-
-        <Link
-          to={PATHS.reportFound}
-          className="directory-cta directory-cta--found"
-        >
-          <Icon name="search" />
-          Report a Found Pet
-        </Link>
-      </div>
 
       <ReportFilters
         filters={filters}

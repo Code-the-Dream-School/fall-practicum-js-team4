@@ -66,6 +66,34 @@
   color: transparent;
 }
 
+.home-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  padding: 16px;
+  align-items: center;
+  gap: 24px;
+}
+
+.home-hero-content {
+  min-width: 0;
+}
+
+.home-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.home-hero > .home-hero-image {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: auto;
+  transform: translateY(20px);
+}
+
 .home-report-actions {
   display: flex;
   flex-wrap: wrap;
@@ -77,6 +105,7 @@
   min-height: 60px;
   font-size: 18px;
   font-weight: 600;
+  margin-top: 32px;
 }
 
 .home-hero__description {
