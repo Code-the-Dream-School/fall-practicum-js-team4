@@ -134,8 +134,22 @@ Result: ______
 
 Result: ______
 
-**Note:** The Pet Details route currently displays placeholder content.
-Do not treat it as a fully working report-details page until that feature is implemented.
+### 2.1 View Pet Details
+
+1. Open Lost Pets or Found Pets.
+2. Select a pet report.
+3. Verify that the Report Details page loads.
+4. Compare the displayed pet information with the report listing.
+5. Verify that the report details are readable and displayed correctly.
+6. Verify that you can return to the appropriate report directory.
+
+**Expected results:**
+- The Report Details page loads successfully.
+- The correct report is displayed.
+- Pet information matches the selected report.
+- The page is accessible to a signed-out visitor, if the report is public.
+
+Result: ______
 
 ## 3. Lost Report Workflow
 
@@ -258,43 +272,57 @@ Result: ______
 1. Open My Reports.
 2. Locate an active lost report.
 3. Select the Mark Reunited action.
-4. Confirm the action.
+4. Verify that a confirmation message is displayed.
+5. Select Cancel.
+6. Verify that the report remains ACTIVE.
+7. Select Mark Reunited again.
+8. Confirm by selecting "Yes, we're reunited."
+9. Verify that the report updates successfully.
+10. Verify that a success notification is displayed.
+11. Verify that the card displays the "Reunited safe" badge.
+12. Verify that the active/live status indicator is no longer displayed.
+13. Refresh the page and verify that the report still displays as "Reunited safe."
+14. Open the Lost Pets directory.
+15. Verify that the reunited report no longer appears in the default active listings.
+16. Return to My Reports and verify that the reunited report remains visible.
 
 **Expected results:**
-- The report status changes from ACTIVE to REUNITED.
-- A success notification is displayed.
-- The updated status is reflected in My Reports.
-- The active report listings are refreshed as appropriate.
-- The report is no longer treated as an active lost-pet report.
+- Only active lost reports display the Mark Reunited action.
+- A confirmation message appears before the update.
+- Cancel closes the confirmation without changing the report.
+- Confirming successfully changes the report status from ACTIVE to REUNITED.
+- The My Reports card displays the "Reunited safe" badge and reunited styling.
+- The updated status persists after refreshing.
+- The reunited report no longer appears in the default active public listings.
+- The reunited report remains visible in the owner's My Reports list.
 
 Result: ______
 
 ### 5.2 Edit report information
 
-**Current status: BLOCKED**
+**Precondition:** The signed-in user owns an existing report.
 
-The backend supports partial report updates through PATCH, but the
-frontend currently does not provide a general report-edit form or edit action.
+1. Open the appropriate report directory.
+2. Select the report to open the Report Details page.
+3. Select the Edit Report action.
+4. Change the pet name.
+5. Change another field, such as color or breed.
+6. Submit the update.
+7. Verify that the updated information is displayed.
+8. Refresh the page and check the report again.
+9. Check My Reports and the appropriate public directory.
 
-Once the frontend edit feature is implemented, test the following:
-
-1. Open My Reports.
-2. Select Edit on a report.
-3. Change the pet name.
-4. Change another field, such as color or breed.
-5. Submit the update.
-6. Reopen the report in My Reports.
-7. Refresh the page and check the report again.
-8. Check the appropriate public directory.
-
-**Expected results after implementation:**
+**Expected results:**
+- The report owner can access the Edit Report action.
+- The edit form displays the existing report information.
 - The update succeeds.
 - Changed fields show the new values.
 - Unchanged fields retain their original values.
 - Updated values remain correct after refreshing.
 - The report remains associated with the correct owner and report type.
 
-Result: BLOCKED — frontend edit workflow not implemented.
+Result: ______
+
 
 ### 5.3 Delete a report
 
