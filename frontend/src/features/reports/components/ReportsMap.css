@@ -87,6 +87,10 @@
   .reports-map {
     height: 450px;
   }
+
+  .report-map__caption {
+    font-size: 10px;
+  }
 }
 
 @media (max-width: 600px) {
