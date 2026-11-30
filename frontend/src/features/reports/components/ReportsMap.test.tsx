@@ -1,10 +1,15 @@
 import type { ReactNode } from 'react';
-import { render, screen } from '@testing-library/react';
+import { render as rtlRender, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { testReports } from '../../../test/server';
 import type { PublicReport } from '../../../types/reports';
 import { ReportsMap } from './ReportsMap';
 
+function render(ui: ReactNode) {
+  return rtlRender(<MemoryRouter>{ui}</MemoryRouter>);
+}
 vi.mock('../hooks/useReportLocations', () => ({
   useReportLocations: () => ({
     locations: [
@@ -35,19 +40,24 @@ vi.mock('react-leaflet', () => ({
     children,
     center,
     pathOptions,
+    eventHandlers,
   }: {
     children: ReactNode;
     center: [number, number];
     pathOptions: { className: string };
+    eventHandlers?: { click?: () => void };
   }) => (
-    <div
+    <button
+      type="button"
       data-testid="map-marker"
       data-center={JSON.stringify(center)}
       className={pathOptions.className}
+      onClick={() => eventHandlers?.click?.()}
     >
       {children}
-    </div>
+    </button>
   ),
+
   Tooltip: ({
     children,
     className,
@@ -156,5 +166,24 @@ describe('ReportsMap', () => {
     );
 
     expect(screen.queryByTestId('map-marker')).not.toBeInTheDocument();
+  });
+
+  it('7. opens the matching report details page when a marker is clicked', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <Routes>
+        <Route path="/" element={<ReportsMap reports={[lostReport]} />} />
+        <Route
+          path={`/pets/${lostReport.petReportId}`}
+          element={<h1>Report details</h1>}
+        />
+      </Routes>,
+    );
+    await user.click(screen.getByTestId('map-marker'));
+
+    expect(
+      await screen.findByRole('heading', { name: 'Report details' }),
+    ).toBeInTheDocument();
   });
 });
