@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
+import { GoogleAuthFlow } from '../features/user/components/GoogleAuthFlow';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { PATHS } from '../app/paths';
 import type { Location } from 'react-router';
@@ -31,6 +32,7 @@ export function LoginPage() {
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [signedInUser, setSignedInUser] = useState<User | null>(null);
   const [showPassword, setShowPassword] = useState(false);
+  const [googleActive, setGoogleActive] = useState(false);
 
   useEffect(() => {
     if (signedOutByUser) {
@@ -42,10 +44,16 @@ export function LoginPage() {
     register,
     handleSubmit,
     setError,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<LoginInput>({
     mode: 'onTouched',
     defaultValues: { email: '', password: '', rememberMe: true },
+  });
+
+  const rememberMe = useWatch({
+    control,
+    name: 'rememberMe',
   });
 
   // Send the user back to the protected page that redirected them here
@@ -64,6 +72,7 @@ export function LoginPage() {
   }, [signedInUser, from, navigate]);
 
   const onSubmit = async (values: LoginInput) => {
+    if (googleActive || signedInUser) return;
     setFeedback(null);
     try {
       const user = await login(values);
@@ -85,6 +94,16 @@ export function LoginPage() {
     }
   };
 
+  const handleGoogleAuthenticated = (
+    user: User,
+    message: string,
+    type: 'success' | 'error',
+  ) => {
+    setSession(user);
+    setSignedInUser(user);
+    setFeedback({ type, message });
+  };
+
   if (status === 'loading') {
     return (
       <p className="page-status" role="status">
@@ -97,7 +116,7 @@ export function LoginPage() {
     return <Navigate to={from} replace />;
   }
 
-  const busy = isSubmitting || signedInUser !== null;
+  const busy = isSubmitting || signedInUser !== null || googleActive;
 
   return (
     <div className="login">
@@ -225,6 +244,16 @@ export function LoginPage() {
             <span>{isSubmitting ? 'Signing in…' : 'Sign In to PawRadar'}</span>
           </button>
         </form>
+
+        <GoogleAuthFlow
+          rememberMe={rememberMe}
+          disabled={isSubmitting || signedInUser !== null}
+          onActiveChange={(active) => {
+            setGoogleActive(active);
+            if (active) setFeedback(null);
+          }}
+          onAuthenticated={handleGoogleAuthenticated}
+        />
 
         <p className="login__signup">
           Don't have an account? <Link to={PATHS.register}>Sign Up</Link>

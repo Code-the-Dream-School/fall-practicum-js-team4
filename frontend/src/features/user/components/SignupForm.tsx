@@ -3,7 +3,8 @@ import { Navigate, useNavigate } from 'react-router';
 
 import { useForm, useWatch } from 'react-hook-form';
 import { PATHS } from '../../../app/paths';
-import type { RegisterInput } from '../../../services/authApi';
+import type { RegisterInput, User } from '../../../services/authApi';
+import { GoogleAuthFlow } from './GoogleAuthFlow';
 
 import { Icon } from '../../../components/Icon';
 import { useAuth } from '../../../context/useAuth';
@@ -63,6 +64,7 @@ export function SignupForm() {
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [googleActive, setGoogleActive] = useState(false);
 
   useEffect(() => {
     if (!registrationComplete) return;
@@ -75,6 +77,7 @@ export function SignupForm() {
   }, [registrationComplete, navigate]);
 
   const onSubmit = async (values: SignupFormValues) => {
+    if (googleActive || registrationComplete) return;
     setFeedback(null);
 
     try {
@@ -121,6 +124,16 @@ export function SignupForm() {
     }
   };
 
+  const handleGoogleAuthenticated = (
+    user: User,
+    message: string,
+    type: 'success' | 'error',
+  ) => {
+    setSession(user);
+    setFeedback({ type, message });
+    setRegistrationComplete(true);
+  };
+
   // Check authentication status before rendering the registration form
   if (status === 'loading') {
     return <p role="status">Verifying your sign-in status...</p>;
@@ -131,160 +144,178 @@ export function SignupForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit, () => setFeedback(null))} noValidate>
-      <div>
-        <label htmlFor="signup-name">Full Name</label>
-        <input
-          id="signup-name"
-          type="text"
-          autoComplete="name"
-          aria-invalid={errors.name ? 'true' : 'false'}
-          aria-describedby={errors.name ? 'signup-name-error' : undefined}
-          {...register('name', {
-            setValueAs: (value: string) => value.trim(),
-            required: 'Full name is required',
-            maxLength: {
-              value: 60,
-              message: 'Name must be 60 characters or fewer',
-            },
-          })}
-        />
-        {errors.name && (
-          <p id="signup-name-error" role="alert">
-            {errors.name.message}
-          </p>
-        )}
-      </div>
-      <div>
-        <label htmlFor="signup-email">Email Address</label>
-        <input
-          id="signup-email"
-          type="email"
-          autoComplete="email"
-          aria-invalid={errors.email ? 'true' : 'false'}
-          aria-describedby={errors.email ? 'signup-email-error' : undefined}
-          {...register('email', {
-            setValueAs: (value: string) => value.trim(),
-            required: 'Email is required',
-            maxLength: {
-              value: 254,
-              message: 'Email must be 254 characters or fewer',
-            },
-            pattern: {
-              value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-              message: 'Enter a valid email address',
-            },
-          })}
-        />
-        {errors.email && (
-          <p id="signup-email-error" role="alert">
-            {errors.email.message}
-          </p>
-        )}
-      </div>
-      <div>
-        <label htmlFor="signup-password">Password</label>
-        <div className="register-page__input">
-          <Icon name="lock" className="register-page__input-icon" />
+    <>
+      <form
+        onSubmit={handleSubmit(onSubmit, () => setFeedback(null))}
+        noValidate
+      >
+        <div>
+          <label htmlFor="signup-name">Full Name</label>
           <input
-            id="signup-password"
-            type={showPassword ? 'text' : 'password'}
-            autoComplete="new-password"
-            aria-invalid={errors.password ? 'true' : 'false'}
-            aria-describedby={
-              errors.password ? 'signup-password-error' : undefined
-            }
-            {...register('password', {
-              deps: 'confirmPassword',
-              required: 'Password is required',
-              minLength: {
-                value: 8,
-                message: 'Password must be at least 8 characters',
-              },
+            id="signup-name"
+            type="text"
+            autoComplete="name"
+            aria-invalid={errors.name ? 'true' : 'false'}
+            aria-describedby={errors.name ? 'signup-name-error' : undefined}
+            {...register('name', {
+              setValueAs: (value: string) => value.trim(),
+              required: 'Full name is required',
               maxLength: {
-                value: 128,
-                message: 'Password must be 128 characters or fewer',
+                value: 60,
+                message: 'Name must be 60 characters or fewer',
               },
             })}
           />
-          <button
-            type="button"
-            className="register-page__toggle"
-            onClick={() => setShowPassword((shown) => !shown)}
-            aria-label={showPassword ? 'Hide password' : 'Show password'}
-            aria-pressed={showPassword}
-          >
-            <Icon name={showPassword ? 'visibility_off' : 'visibility'} />
-          </button>
+          {errors.name && (
+            <p id="signup-name-error" role="alert">
+              {errors.name.message}
+            </p>
+          )}
         </div>
-        {password && (
-          <div className="register-page__strength">
-            <div className="register-page__strength-track" aria-hidden="true">
-              <div
-                className={`register-page__strength-fill register-page__strength-fill--${passwordStrength.toLowerCase()}`}
-              />
-            </div>
-            <p aria-live="polite">Password strength: {passwordStrength}</p>
-          </div>
-        )}
-        {errors.password && (
-          <p id="signup-password-error" role="alert">
-            {errors.password.message}
-          </p>
-        )}
-      </div>
-      <div>
-        <label htmlFor="signup-confirm-password">Confirm Password</label>
-        <div className="register-page__input">
-          <Icon name="lock" className="register-page__input-icon" />
+        <div>
+          <label htmlFor="signup-email">Email Address</label>
           <input
-            id="signup-confirm-password"
-            type={showConfirmPassword ? 'text' : 'password'}
-            autoComplete="new-password"
-            aria-invalid={errors.confirmPassword ? 'true' : 'false'}
-            aria-describedby={
-              errors.confirmPassword
-                ? 'signup-confirm-password-error'
-                : undefined
-            }
-            {...register('confirmPassword', {
-              required: 'Please confirm your password',
-              validate: (value) =>
-                value === getValues('password') || 'Passwords do not match',
+            id="signup-email"
+            type="email"
+            autoComplete="email"
+            aria-invalid={errors.email ? 'true' : 'false'}
+            aria-describedby={errors.email ? 'signup-email-error' : undefined}
+            {...register('email', {
+              setValueAs: (value: string) => value.trim(),
+              required: 'Email is required',
+              maxLength: {
+                value: 254,
+                message: 'Email must be 254 characters or fewer',
+              },
+              pattern: {
+                value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                message: 'Enter a valid email address',
+              },
             })}
           />
-          <button
-            type="button"
-            className="register-page__toggle"
-            onClick={() => setShowConfirmPassword((shown) => !shown)}
-            aria-label={
-              showConfirmPassword
-                ? 'Hide confirm password'
-                : 'Show confirm password'
-            }
-            aria-pressed={showConfirmPassword}
-          >
-            <Icon
-              name={showConfirmPassword ? 'visibility_off' : 'visibility'}
-            />
-          </button>
+          {errors.email && (
+            <p id="signup-email-error" role="alert">
+              {errors.email.message}
+            </p>
+          )}
         </div>
-        {errors.confirmPassword && (
-          <p id="signup-confirm-password-error" role="alert">
-            {errors.confirmPassword.message}
+        <div>
+          <label htmlFor="signup-password">Password</label>
+          <div className="register-page__input">
+            <Icon name="lock" className="register-page__input-icon" />
+            <input
+              id="signup-password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="new-password"
+              aria-invalid={errors.password ? 'true' : 'false'}
+              aria-describedby={
+                errors.password ? 'signup-password-error' : undefined
+              }
+              {...register('password', {
+                deps: 'confirmPassword',
+                required: 'Password is required',
+                minLength: {
+                  value: 8,
+                  message: 'Password must be at least 8 characters',
+                },
+                maxLength: {
+                  value: 128,
+                  message: 'Password must be 128 characters or fewer',
+                },
+              })}
+            />
+            <button
+              type="button"
+              className="register-page__toggle"
+              onClick={() => setShowPassword((shown) => !shown)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-pressed={showPassword}
+            >
+              <Icon name={showPassword ? 'visibility_off' : 'visibility'} />
+            </button>
+          </div>
+          {password && (
+            <div className="register-page__strength">
+              <div className="register-page__strength-track" aria-hidden="true">
+                <div
+                  className={`register-page__strength-fill register-page__strength-fill--${passwordStrength.toLowerCase()}`}
+                />
+              </div>
+              <p aria-live="polite">Password strength: {passwordStrength}</p>
+            </div>
+          )}
+          {errors.password && (
+            <p id="signup-password-error" role="alert">
+              {errors.password.message}
+            </p>
+          )}
+        </div>
+        <div>
+          <label htmlFor="signup-confirm-password">Confirm Password</label>
+          <div className="register-page__input">
+            <Icon name="lock" className="register-page__input-icon" />
+            <input
+              id="signup-confirm-password"
+              type={showConfirmPassword ? 'text' : 'password'}
+              autoComplete="new-password"
+              aria-invalid={errors.confirmPassword ? 'true' : 'false'}
+              aria-describedby={
+                errors.confirmPassword
+                  ? 'signup-confirm-password-error'
+                  : undefined
+              }
+              {...register('confirmPassword', {
+                required: 'Please confirm your password',
+                validate: (value) =>
+                  value === getValues('password') || 'Passwords do not match',
+              })}
+            />
+            <button
+              type="button"
+              className="register-page__toggle"
+              onClick={() => setShowConfirmPassword((shown) => !shown)}
+              aria-label={
+                showConfirmPassword
+                  ? 'Hide confirm password'
+                  : 'Show confirm password'
+              }
+              aria-pressed={showConfirmPassword}
+            >
+              <Icon
+                name={showConfirmPassword ? 'visibility_off' : 'visibility'}
+              />
+            </button>
+          </div>
+          {errors.confirmPassword && (
+            <p id="signup-confirm-password-error" role="alert">
+              {errors.confirmPassword.message}
+            </p>
+          )}
+        </div>
+
+        {feedback && (
+          <p role={feedback.type === 'error' ? 'alert' : 'status'}>
+            {feedback.message}
           </p>
         )}
-      </div>
 
-      {feedback && (
-        <p role={feedback.type === 'error' ? 'alert' : 'status'}>
-          {feedback.message}
-        </p>
-      )}
+        <button
+          type="submit"
+          disabled={isSubmitting || registrationComplete || googleActive}
+        >
+          {isSubmitting ? 'Creating account...' : 'Create Account'}
+        </button>
+      </form>
 
-      <button type="submit" disabled={isSubmitting || registrationComplete}>
-        {isSubmitting ? 'Creating account...' : 'Create Account'}
-      </button>
-    </form>
+      <GoogleAuthFlow
+        rememberMe={true}
+        disabled={isSubmitting || registrationComplete}
+        onActiveChange={(active) => {
+          setGoogleActive(active);
+          if (active) setFeedback(null);
+        }}
+        onAuthenticated={handleGoogleAuthenticated}
+      />
+    </>
   );
 }
