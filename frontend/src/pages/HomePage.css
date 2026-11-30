@@ -72,10 +72,12 @@
   padding: 16px;
   align-items: center;
   gap: 24px;
+  grid-template-areas: 'content image' 'actions image';
 }
 
 .home-hero-content {
   min-width: 0;
+  grid-area: content;
 }
 
 .home-hero-actions {
@@ -92,12 +94,15 @@
   min-width: 0;
   height: auto;
   transform: translateY(20px);
+  grid-area: image;
 }
 
 .home-report-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
+  grid-area: actions;
+  margin-top: 0;
 }
 
 .home-report-actions > * {
@@ -178,7 +183,7 @@
   margin-top: 8px;
 }
 
-.home-report-actions ~ .report-filters .report-filters__menus {
+.home-page .report-filters .report-filters__menus {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
@@ -196,7 +201,7 @@
 }
 
 @media (max-width: 640px) {
-  .home-report-actions ~ .report-filters .report-filters__menus {
+  .home-page .report-filters .report-filters__menus {
     grid-template-columns: minmax(0, 1fr);
   }
   .home-report-actions {
@@ -231,5 +236,76 @@
 @media (prefers-reduced-motion: reduce) {
   .home-hero__dot {
     animation: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .home-hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    grid-template-areas: 'content' 'image' 'actions';
+    gap: 16px;
+    padding: 24px 16px 2px;
+  }
+
+  .home-hero-content {
+    text-align: center;
+  }
+
+  .home-hero__label {
+    justify-content: center;
+  }
+
+  .home-hero__title,
+  .home-hero__description {
+    text-align: center;
+  }
+
+  .home-hero__description {
+    font-size: 14px;
+  }
+
+  .home-hero-content {
+    grid-area: content;
+    min-width: 0;
+  }
+
+  .home-report-actions .directory-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-align: center;
+  }
+
+  .home-report-actions {
+    grid-area: actions;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px;
+    margin: 0;
+  }
+
+  .home-report-actions > * {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 54px;
+    gap: 6px;
+    padding: 12px 6px;
+    font-size: 13px;
+    text-align: center;
+    margin: 0;
+  }
+
+  .home-hero > .home-hero-image {
+    grid-area: image;
+    width: 100%;
+    max-width: 440px;
+    height: auto;
+    justify-self: center;
+    transform: none;
   }
 }

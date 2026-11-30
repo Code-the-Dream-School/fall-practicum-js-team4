@@ -50,27 +50,27 @@ export function HomePage() {
           <p className="home-hero__description">
             Report lost or found pets and help bring them home.
           </p>
-
-          <div className="home-report-actions">
-            <Link
-              to={PATHS.reportLost}
-              className="directory-cta directory-cta--lost"
-            >
-              <Icon name="warning" />
-              Report a Lost Pet
-            </Link>
-
-            <Link
-              to={PATHS.reportFound}
-              className="directory-cta directory-cta--found"
-            >
-              <Icon name="search" />
-              Report a Found Pet
-            </Link>
-          </div>
         </div>
 
         <img className="home-hero-image" src={heroImage} alt="" />
+
+        <div className="home-report-actions">
+          <Link
+            to={PATHS.reportLost}
+            className="directory-cta directory-cta--lost"
+          >
+            <Icon name="warning" />
+            Report a Lost Pet
+          </Link>
+
+          <Link
+            to={PATHS.reportFound}
+            className="directory-cta directory-cta--found"
+          >
+            <Icon name="search" />
+            Report a Found Pet
+          </Link>
+        </div>
       </header>
 
       <ReportFilters
