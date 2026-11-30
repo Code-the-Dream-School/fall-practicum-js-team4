@@ -2,6 +2,7 @@
   height: 600px;
   width: 100%;
   border-radius: 12px;
+  isolation: isolate;
 }
 
 .report-map-tiles {
@@ -89,7 +90,7 @@
   }
 
   .report-map__caption {
-    font-size: 10px;
+    text-align: center;
   }
 }
 
