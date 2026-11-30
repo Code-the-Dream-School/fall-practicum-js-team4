@@ -37,15 +37,20 @@ describe('Navbar', () => {
     expect(screen.getByRole('button', { name: /log out/i })).toBeEnabled();
   });
 
-  it('shows the main links and report buttons on desktop', async () => {
-    renderApp('/');
+  it('shows the main links and the File New Report menu on desktop', async () => {
+    const { user } = renderApp('/');
     const nav = await screen.findByRole('navigation', {
       name: /main navigation/i,
     });
     expect(nav).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /report lost/i })).toHaveAttribute(
+
+    await user.click(screen.getByRole('button', { name: /file new report/i }));
+    expect(screen.getByRole('menuitem', { name: /lost pet/i })).toHaveAttribute(
       'href',
       '/report-pet?type=lost',
     );
+    expect(
+      screen.getByRole('menuitem', { name: /found pet/i }),
+    ).toHaveAttribute('href', '/report-pet?type=found');
   });
 });
