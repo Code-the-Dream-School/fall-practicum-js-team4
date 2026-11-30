@@ -1,4 +1,4 @@
-/* Header panel above the list: title, total and "File New Report" */
+/* Header panel above the list: title and total */
 .my-reports-header {
   display: flex;
   flex-wrap: wrap;
@@ -50,42 +50,6 @@
   line-height: 14px;
   letter-spacing: 0.05em;
   white-space: nowrap;
-}
-
-.my-reports-header__new {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 8px 24px;
-  border-radius: 8px;
-  background-color: var(--color-primary);
-  box-shadow: 0 0 20px color-mix(in srgb, var(--color-primary) 45%, transparent);
-  color: var(--color-on-primary);
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 16px;
-  letter-spacing: 0.02em;
-  text-decoration: none;
-  white-space: nowrap;
-  transition:
-    box-shadow 200ms,
-    transform 200ms;
-}
-
-.my-reports-header__new .material-symbols-outlined {
-  font-size: 16px;
-}
-
-.my-reports-header__new:hover,
-.my-reports-header__new:focus-visible {
-  box-shadow: 0 0 30px color-mix(in srgb, var(--color-primary) 65%, transparent);
-  transform: scale(1.02);
-}
-
-.my-reports-header__new:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
 }
 
 /* The list of cards, and its message when there are none */
@@ -397,15 +361,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .my-reports-header__new {
-    transition: none;
-  }
-
-  .my-reports-header__new:hover,
-  .my-reports-header__new:focus-visible {
-    transform: none;
-  }
-
   .my-report-card,
   .my-report-card__frame,
   .my-report-card__frame img,

@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { Link, NavLink } from 'react-router';
+import { NavLink } from 'react-router';
 import { Icon } from '../Icon';
 import { PATHS } from '../../app/paths';
 import { colors, layout } from '../../styles/theme';
