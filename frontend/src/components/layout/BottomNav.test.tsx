@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { BottomNav } from './BottomNav';
 
 describe('BottomNav', () => {
-  it('links to the main sections and the report page', () => {
+  it('links to the main sections and has the File New Report button', () => {
     render(
       <MemoryRouter>
         <BottomNav />
@@ -29,10 +29,10 @@ describe('BottomNav', () => {
       'href',
       '/profile',
     );
-    expect(screen.getByRole('link', { name: /report a pet/i })).toHaveAttribute(
-      'href',
-      '/report-pet',
-    );
+    expect(
+      screen.getByRole('button', { name: /file new report/i }),
+    ).toHaveAttribute('aria-haspopup', 'menu');
+
     expect(screen.getByRole('link', { name: /reunited/i })).toHaveAttribute(
       'href',
       '/reunited-pets',

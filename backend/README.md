@@ -202,10 +202,11 @@ Request and response formats: Swagger UI at `/api/docs` (`docs/openapi.yaml`).
   becomes `CLOSED`, with an optional JSON body `{ "reason": ... }` (another body
   type is a `415`) (`NO_LONGER_SEARCHING`,
   `TAKEN_TO_SHELTER`, `REHOMED`, `OWNER_NOT_FOUND`, `DUPLICATE`, `OTHER`) stored
-  as `closeReason`. Works on `ACTIVE` and `REUNITED` reports; closing a closed
-  report changes nothing and returns it as it is. Closed is final: `PATCH /:id`
-  can still edit other fields but not the status (`409 REPORT_CLOSED`). Closed
-  reports leave the public list and stay in `GET /mine`.
+  as `closeReason`. Only `ACTIVE` reports are closed; a closed or reunited report
+  is returned as it is, unchanged (a reunion stays a reunion in the analytics).
+  Closed is final: `PATCH /:id` can still edit other fields but not the status
+  (`409 REPORT_CLOSED`). Closed reports leave the public list and stay in
+  `GET /mine`.
 - Photos are uploaded as files with `multipart/form-data` (see below). Photo
   URLs in a JSON body are a `400`. Reports return
   `photos: [{ petPhotoId, imageUrl, createdAt }]`; Cloudinary's `publicId` is
@@ -261,6 +262,31 @@ Errors tell the user what went wrong:
 Use `accept="image/jpeg,image/png,image/webp"` on the file input: iPhones then
 send JPEG instead of HEIC, which the server can't read. Tests mock Cloudinary,
 so `npm test` needs no Cloudinary account.
+
+## Analytics
+
+`GET /api/analytics` (public) returns totals for the analytics page: counts by
+status, the reunion rate, the same counts per pet type, and the last 30 days.
+No report or user details.
+
+The server counts once a minute and gives every request in that minute the
+same result (browsers may also cache it for 60 seconds, and revalidate with
+the ETag for a `304`). So after a report is reunited or closed, the numbers can
+be up to a minute behind. The cache is per server process.
+
+| Field         | Meaning                                                                                                     |
+| ------------- | ----------------------------------------------------------------------------------------------------------- |
+| `counts`      | `activeLost`, `activeFound`, and `reunited` / `closed` reports of both types                                |
+| `reunionRate` | `reunited / (reunited + closed)`: of the reports that ended, the share reunited. `null` until one has ended |
+| `byPetType`   | The same four counts for `DOG`, `CAT`, `BIRD` and `OTHER` (always all four)                                 |
+| `last30Days`  | Reports created since `since`, and reports reunited or closed since then                                    |
+
+"Reunited or closed since" uses `resolvedAt`, which the report endpoints set
+when a report becomes `REUNITED` or `CLOSED` (and clear if it goes back to
+`ACTIVE`), so editing an old report doesn't count as a new reunion. Reports
+resolved before the column existed got their `updatedAt` as `resolvedAt` in the
+migration: exact unless they were edited after being resolved, so their place
+in "the last 30 days" is an estimate.
 
 ## API conventions
 

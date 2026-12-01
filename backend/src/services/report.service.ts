@@ -295,6 +295,12 @@ export const updateReport = async (
 
   const updateData: Prisma.PetReportUpdateInput = { ...fields };
 
+  // Record when the report was resolved: now when it becomes REUNITED,
+  // cleared when it goes back to ACTIVE, kept when the status stays the same
+  if (changesStatus && data.status !== existing.status) {
+    updateData.resolvedAt = data.status === "REUNITED" ? new Date() : null;
+  }
+
   for (const field of NULLABLE_TEXT_FIELDS) {
     if (field in fields) {
       updateData[field] = fields[field] || null;
@@ -405,19 +411,22 @@ export const closeReport = async (
     throw new AppError(403, "FORBIDDEN", "You can only edit your own reports");
   }
 
-  if (existing.status === "CLOSED") return existing;
+  // Only an active report can be closed. A closed one stays as it is (its
+  // reason isn't overwritten), and so does a reunited one: it already ended,
+  // and closing it would turn a reunion into a closure in the analytics
+  if (existing.status !== "ACTIVE") return existing;
 
   try {
     return await prisma.petReport.update({
-      // Only if still not closed: a close that happened since (another tab,
-      // a double click) wins, and its reason isn't overwritten
-      where: { petReportId, status: { not: "CLOSED" } },
-      data: { status: "CLOSED", closeReason: reason ?? null },
+      // Only if still active: a close or reunion that happened since (another
+      // tab, a double click) wins
+      where: { petReportId, status: "ACTIVE" },
+      data: { status: "CLOSED", closeReason: reason ?? null, resolvedAt: new Date() },
       include: REPORT_INCLUDE,
     });
   } catch (err) {
     if (errorCode(err) !== "P2025") throw err;
-    // Closed in the meantime: closing again changes nothing
+    // Closed or reunited in the meantime: return it as it is now
     return prisma.petReport.findUnique({ where: { petReportId }, include: REPORT_INCLUDE });
   }
 };

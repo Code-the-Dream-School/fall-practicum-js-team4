@@ -192,15 +192,12 @@ describe('My reports on the profile page', () => {
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
   });
 
-  it('shows the total and a link to file a new report', async () => {
+  it('shows the total number of reports', async () => {
     signedIn();
     mockMyReports([milo, luna]);
     renderApp('/profile');
 
     expect(await screen.findByText('2 total reports')).toBeInTheDocument();
-    expect(
-      screen.getByRole('link', { name: /file new report/i }),
-    ).toHaveAttribute('href', '/report-pet');
   });
 
   it('says so when the user has no reports', async () => {

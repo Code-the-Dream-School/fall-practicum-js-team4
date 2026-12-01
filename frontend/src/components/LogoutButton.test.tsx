@@ -228,7 +228,8 @@ describe('LogoutButton', () => {
       await screen.findByRole('heading', { name: /welcome back to pawradar/i }),
     ).toBeInTheDocument();
 
-    await user.click(screen.getByRole('link', { name: /report lost/i }));
+    await user.click(screen.getByRole('button', { name: /file new report/i }));
+    await user.click(screen.getByRole('menuitem', { name: /lost pet/i }));
 
     expect(
       await screen.findByRole('heading', {

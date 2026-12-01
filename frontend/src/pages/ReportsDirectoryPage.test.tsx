@@ -55,7 +55,7 @@ describe('ReportsDirectoryPage', () => {
     expect(screen.getByText('ID: #1')).toBeInTheDocument();
   });
 
-  it('shows an empty state with a call to action', async () => {
+  it('shows an empty state without its own report button', async () => {
     server.use(http.get(`${API}/api/reports`, () => reportListResponse([])));
     renderApp('/lost-pets');
 
@@ -65,8 +65,8 @@ describe('ReportsDirectoryPage', () => {
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('link', { name: 'File Lost Pet Report' }),
-    ).toHaveAttribute('href', '/report-pet?type=lost');
+      screen.queryByRole('link', { name: /file lost pet report/i }),
+    ).not.toBeInTheDocument();
   });
 
   it('shows an error with Try again and loads the list after a retry', async () => {
