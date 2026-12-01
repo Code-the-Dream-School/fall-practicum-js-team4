@@ -2,6 +2,7 @@ import request from "supertest";
 import app from "../src/app";
 import authRoutes from "../src/routes/auth.routes";
 import reportRoutes from "../src/routes/report.routes";
+import analyticsRoutes from "../src/routes/analytics.routes";
 
 // Only the parts of Express's router and of the OpenAPI spec these tests read
 interface RouteLayer {
@@ -23,6 +24,7 @@ describe("API docs", () => {
   it.each([
     ["/api/auth", authRoutes],
     ["/api/reports", reportRoutes],
+    ["/api/analytics", analyticsRoutes],
   ])("documents every %s route", async (prefix, router) => {
     const spec = await getSpec();
     const routes = (router.stack as RouteLayer[]).flatMap(({ route }) =>

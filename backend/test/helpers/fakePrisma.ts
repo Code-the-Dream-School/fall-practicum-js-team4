@@ -255,14 +255,21 @@ export const createFakePrisma = () => {
           data,
           include,
         }: {
-          // status: { not } is the "still not closed" condition the services add
-          where: { petReportId: number; status?: { not: string } };
+          // The status conditions the services add: { not: "CLOSED" } when
+          // changing the status, "ACTIVE" when closing
+          where: { petReportId: number; status?: string | { not: string } };
           data: Record<string, unknown>;
           include?: ReportInclude;
         }) => {
           const report = reports.find((r) => r.petReportId === where.petReportId);
           // Like Prisma when no row matches `where` (P2025)
-          if (!report || (where.status && report.status === where.status.not)) {
+          const status = where.status;
+          const statusMatches =
+            status === undefined ||
+            (typeof status === "string"
+              ? report?.status === status
+              : report?.status !== status.not);
+          if (!report || !statusMatches) {
             throw Object.assign(new Error("Record to update not found."), { code: "P2025" });
           }
           const { location, photos, ...fields } = data as {
@@ -310,6 +317,42 @@ export const createFakePrisma = () => {
       count: jest.fn(
         async ({ where }: { where?: FindManyWhere } = {}) =>
           reports.filter((r) => matchesReportWhere(r, where)).length,
+      ),
+      // Only what the analytics query uses: `by` fields, `_count: { _all }`,
+      // and where conditions that are a value, { in: [...] } or { gte: Date }
+      groupBy: jest.fn(
+        async ({
+          by,
+          where = {},
+        }: {
+          by: string[];
+          where?: Record<string, unknown>;
+          _count: { _all: true };
+        }) => {
+          const matches = (report: FakeReport) =>
+            Object.entries(where).every(([field, filter]) => {
+              const value = report[field];
+              if (filter && typeof filter === "object" && "in" in filter) {
+                return (filter as { in: unknown[] }).in.includes(value);
+              }
+              if (filter && typeof filter === "object" && "gte" in filter) {
+                return value instanceof Date && value >= (filter as { gte: Date }).gte;
+              }
+              return value === filter;
+            });
+          const groups = new Map<string, Record<string, unknown> & { _count: { _all: number } }>();
+          for (const report of reports.filter(matches)) {
+            const key = by.map((field) => String(report[field])).join("|");
+            const group =
+              groups.get(key) ??
+              Object.assign(Object.fromEntries(by.map((field) => [field, report[field]])), {
+                _count: { _all: 0 },
+              });
+            group._count._all++;
+            groups.set(key, group);
+          }
+          return [...groups.values()];
+        },
       ),
       // Filters by where conditions, sorts newest first, and
       // applies skip/take/select/include like the real Prisma query

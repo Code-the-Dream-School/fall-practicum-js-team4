@@ -10,6 +10,7 @@ import authRoutes from "./routes/auth.routes";
 import docsRoutes from "./routes/docs.routes";
 import reportRoutes from "./routes/report.routes";
 import locationRoutes from "./routes/location.routes";
+import analyticsRoutes from "./routes/analytics.routes";
 import notFound from "./middleware/notFound";
 import errorHandler from "./middleware/errorHandler";
 import AppError from "./utils/AppError";
@@ -43,6 +44,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/docs", docsRoutes);
 app.use("/api/reports", reportRoutes);
 app.use("/api/locations", locationRoutes);
+app.use("/api/analytics", analyticsRoutes);
 
 // Root route
 app.get("/", (req, res) => {

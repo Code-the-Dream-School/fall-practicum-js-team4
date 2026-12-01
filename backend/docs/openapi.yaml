@@ -15,6 +15,8 @@ tags:
     description: Sign up, sign in, sign out and the current user
   - name: Reports
     description: Create and manage pet reports
+  - name: Analytics
+    description: Public totals for the analytics page
   - name: Locations
     description: Zip code lookup for the report form
 
@@ -785,9 +787,10 @@ paths:
       description: >-
         Ends a LOST or FOUND report without a reunion, optionally with a reason
         sent as JSON (any other body is a 415).
-        Works on ACTIVE and REUNITED reports. Closing a report that is already
-        closed changes nothing (its reason stays as it was) and returns it as it
-        is. Closed reports no longer appear in `GET /api/reports`; they stay in
+        Only ACTIVE reports are closed. A report that is already closed (its reason
+        stays as it was) or reunited (a reunion is the better ending, and stays in
+        the analytics) is returned as it is, unchanged.
+        Closed reports no longer appear in `GET /api/reports`; they stay in
         `GET /api/reports/mine`. Only the owner can close a report.
         Sent with `Cache-Control: private, no-store`.
       security:
@@ -853,6 +856,52 @@ paths:
                 success: false
                 code: UNSUPPORTED_MEDIA_TYPE
                 message: "Send the body as JSON (Content-Type: application/json), or no body"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/analytics:
+    get:
+      tags: [Analytics]
+      operationId: getAnalytics
+      security: []
+      summary: Report totals, reunion rate, pet types and the last 30 days
+      description: |
+        Public: totals only, no report, user or location details. The server counts
+        once a minute and returns the same result to every request in that minute, so
+        numbers can be up to 60 seconds behind (`Cache-Control: public, max-age=60`;
+        send the ETag in `If-None-Match` to get a 304 while it hasn't changed).
+
+        - `counts`: ACTIVE reports by type, and REUNITED and CLOSED reports of both types.
+        - `reunionRate`: of the reports that ended (REUNITED + CLOSED), the share that were
+          reunited. Active reports aren't counted. `rate` is 0–1 rounded to 4 decimals, and
+          null until a report has ended.
+        - `byPetType`: the same counts for each pet type; every type is always listed.
+        - `last30Days`: reports created since `since`, and reports reunited or closed since
+          then (by when that happened, not by the last edit).
+      responses:
+        "200":
+          description: The analytics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyticsResponse"
+              example:
+                success: true
+                data:
+                  counts: { activeLost: 18, activeFound: 3, reunited: 6, closed: 2 }
+                  reunionRate: { reunited: 6, resolved: 8, rate: 0.75 }
+                  byPetType:
+                    DOG: { activeLost: 10, activeFound: 2, reunited: 4, closed: 1 }
+                    CAT: { activeLost: 7, activeFound: 1, reunited: 2, closed: 1 }
+                    BIRD: { activeLost: 1, activeFound: 0, reunited: 0, closed: 0 }
+                    OTHER: { activeLost: 0, activeFound: 0, reunited: 0, closed: 0 }
+                  last30Days:
+                    since: "2026-10-29T12:00:00.000Z"
+                    newLost: 9
+                    newFound: 2
+                    reunited: 3
+                    closed: 1
+                  generatedAt: "2026-11-28T12:00:00.000Z"
         "429":
           $ref: "#/components/responses/TooManyRequests"
 
@@ -1332,6 +1381,63 @@ components:
                 type: string
                 format: date-time
 
+    StatusCounts:
+      type: object
+      required: [activeLost, activeFound, reunited, closed]
+      properties:
+        activeLost: { type: integer, minimum: 0, description: ACTIVE lost reports }
+        activeFound: { type: integer, minimum: 0, description: ACTIVE found reports }
+        reunited: { type: integer, minimum: 0, description: REUNITED reports, lost and found }
+        closed: { type: integer, minimum: 0, description: CLOSED reports, lost and found }
+
+    AnalyticsResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success: { type: boolean, enum: [true] }
+        data:
+          type: object
+          required: [counts, reunionRate, byPetType, last30Days, generatedAt]
+          properties:
+            counts:
+              $ref: "#/components/schemas/StatusCounts"
+            reunionRate:
+              type: object
+              required: [reunited, resolved, rate]
+              properties:
+                reunited: { type: integer, minimum: 0 }
+                resolved: { type: integer, minimum: 0, description: reunited + closed }
+                rate:
+                  type: number
+                  minimum: 0
+                  maximum: 1
+                  nullable: true
+                  description: reunited / resolved, rounded to 4 decimals; null when resolved is 0
+            byPetType:
+              type: object
+              required: [DOG, CAT, BIRD, OTHER]
+              properties:
+                DOG: { $ref: "#/components/schemas/StatusCounts" }
+                CAT: { $ref: "#/components/schemas/StatusCounts" }
+                BIRD: { $ref: "#/components/schemas/StatusCounts" }
+                OTHER: { $ref: "#/components/schemas/StatusCounts" }
+            last30Days:
+              type: object
+              required: [since, newLost, newFound, reunited, closed]
+              properties:
+                since:
+                  {
+                    type: string,
+                    format: date-time,
+                    description: Start of the window (30 days before generatedAt),
+                  }
+                newLost: { type: integer, minimum: 0, description: Lost reports created since then }
+                newFound:
+                  { type: integer, minimum: 0, description: Found reports created since then }
+                reunited: { type: integer, minimum: 0, description: Reports reunited since then }
+                closed: { type: integer, minimum: 0, description: Reports closed since then }
+            generatedAt: { type: string, format: date-time }
+
     Report:
       type: object
       required:
@@ -1406,6 +1512,11 @@ components:
         updatedAt:
           type: string
           format: date-time
+        resolvedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the report became REUNITED or CLOSED; null while ACTIVE
         location:
           type: object
           nullable: true
