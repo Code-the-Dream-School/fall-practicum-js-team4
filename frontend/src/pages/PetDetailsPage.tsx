@@ -23,6 +23,7 @@ function ReportContent({
   isOwner: boolean;
 }) {
   const isLost = report.reportType === 'LOST';
+  const isReunited = report.status === 'REUNITED';
 
   const routeLocation = useLocation();
   const navigate = useNavigate();
@@ -50,7 +51,11 @@ function ReportContent({
     routeLocation.hash,
   ]);
   // Remember the directory filters and page when returning
-  const directoryPath = isLost ? PATHS.lostPets : PATHS.foundPets;
+  const directoryPath = isReunited
+    ? PATHS.reunitedPets
+    : isLost
+      ? PATHS.lostPets
+      : PATHS.foundPets;
   const fromDirectory = state?.fromDirectory;
 
   const backToDirectory =
@@ -70,7 +75,7 @@ function ReportContent({
     <article className="pet-details-page">
       {successMessage && <p role="status">{successMessage}</p>}
       <Link to={backToDirectory} className="pet-details__back">
-        ← Back to {isLost ? 'Lost' : 'Found'} Pets
+        ← Back to {isReunited ? 'Reunited' : isLost ? 'Lost' : 'Found'} Pets
       </Link>
 
       <header className="pet-details__header">
