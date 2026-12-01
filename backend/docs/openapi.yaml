@@ -564,7 +564,7 @@ paths:
         Allows anonymous visitors to retrieve a lost or found
         report with status ACTIVE or REUNITED by ID. Returns only public-safe fields, 
         excluding userId, contactInfo, exact coordinates, and Cloudinary publicId.
-        Reports that do not exist or are not ACTIVE return 404.
+        Reports that do not exist or have status closed CLOSED return 404.
       security: []
 
       parameters:
