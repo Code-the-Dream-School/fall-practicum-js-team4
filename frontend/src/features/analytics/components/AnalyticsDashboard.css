@@ -1,0 +1,386 @@
+/* ==========================================================================
+   PawRadar Analytics Dashboard Styles
+   Obsidian Radar Glass Theme
+   ========================================================================== */
+
+.analytics-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+}
+
+.analytics-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.analytics-header__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #00d2ff;
+}
+
+.analytics-header__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #00e475;
+  box-shadow: 0 0 10px #00e475;
+}
+
+.analytics-header__subtitle {
+  font-size: 16px;
+  color: var(--color-text-muted, #94a3b8);
+  margin: 0;
+}
+
+.analytics-timestamp {
+  font-size: 12px;
+  color: #64748b;
+  font-family: ui-monospace, monospace;
+}
+
+/* --- Summary Cards Grid --- */
+.analytics-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.analytics-card {
+  background: rgba(30, 41, 59, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.analytics-card:hover {
+  transform: translateY(-2px);
+}
+
+.analytics-card--lost {
+  border-left: 4px solid #f97316;
+}
+.analytics-card--lost:hover {
+  box-shadow: 0 8px 24px rgba(249, 115, 22, 0.15);
+}
+
+.analytics-card--found {
+  border-left: 4px solid #06b6d4;
+}
+.analytics-card--found:hover {
+  box-shadow: 0 8px 24px rgba(6, 182, 212, 0.15);
+}
+
+.analytics-card--reunited {
+  border-left: 4px solid #10b981;
+}
+.analytics-card--reunited:hover {
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.15);
+}
+
+.analytics-card--closed {
+  border-left: 4px solid #64748b;
+}
+.analytics-card--closed:hover {
+  box-shadow: 0 8px 24px rgba(100, 116, 139, 0.15);
+}
+
+.analytics-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.analytics-card__title {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted, #94a3b8);
+  margin: 0;
+}
+
+.analytics-card__icon {
+  font-size: 20px;
+  opacity: 0.85;
+}
+
+.analytics-card--lost .analytics-card__icon { color: #f97316; }
+.analytics-card--found .analytics-card__icon { color: #06b6d4; }
+.analytics-card--reunited .analytics-card__icon { color: #10b981; }
+.analytics-card--closed .analytics-card__icon { color: #94a3b8; }
+
+.analytics-card__value {
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--color-text, #f1f5f9);
+  margin: 0;
+}
+
+.analytics-card__description {
+  font-size: 12px;
+  color: #64748b;
+  margin: 0;
+}
+
+/* --- Main Layout Grid: Chart + Reunion Rate --- */
+.analytics-main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 24px;
+}
+
+@media (max-width: 900px) {
+  .analytics-main-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.analytics-panel {
+  background: rgba(30, 41, 59, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.analytics-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  padding-bottom: 12px;
+}
+
+.analytics-panel__title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-text, #f1f5f9);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* --- Bar Chart --- */
+.bar-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.bar-chart__item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bar-chart__meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+}
+
+.bar-chart__label {
+  font-weight: 600;
+  color: var(--color-text, #f1f5f9);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bar-chart__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.bar-chart__count {
+  font-weight: 700;
+  font-family: ui-monospace, monospace;
+}
+
+.bar-chart__track {
+  width: 100%;
+  height: 24px;
+  background: rgba(15, 23, 42, 0.6);
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  position: relative;
+}
+
+.bar-chart__fill {
+  height: 100%;
+  border-radius: 6px;
+  transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 8px;
+  min-width: 4px;
+}
+
+.bar-chart__fill--lost {
+  background: linear-gradient(90deg, #ea580c, #f97316);
+  box-shadow: 0 0 12px rgba(249, 115, 22, 0.3);
+}
+
+.bar-chart__fill--found {
+  background: linear-gradient(90deg, #0891b2, #06b6d4);
+  box-shadow: 0 0 12px rgba(6, 182, 212, 0.3);
+}
+
+.bar-chart__fill--reunited {
+  background: linear-gradient(90deg, #059669, #10b981);
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.3);
+}
+
+.bar-chart__fill--closed {
+  background: linear-gradient(90deg, #475569, #64748b);
+  box-shadow: 0 0 12px rgba(100, 116, 139, 0.2);
+}
+
+/* --- Reunion Rate Card --- */
+.reunion-rate-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+  text-align: center;
+  padding: 12px 0;
+}
+
+.reunion-rate-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.reunion-rate-percentage {
+  font-size: 54px;
+  font-weight: 900;
+  line-height: 1;
+  color: #10b981;
+  text-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+}
+
+.reunion-rate-nodata {
+  font-size: 20px;
+  font-weight: 700;
+  color: #94a3b8;
+  padding: 16px 20px;
+  background: rgba(15, 23, 42, 0.5);
+  border-radius: 8px;
+  border: 1px dashed rgba(255, 255, 255, 0.15);
+}
+
+.reunion-progress-bar {
+  width: 100%;
+  height: 12px;
+  background: rgba(15, 23, 42, 0.8);
+  border-radius: 9999px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.reunion-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #059669, #10b981, #34d399);
+  border-radius: 9999px;
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.5);
+  transition: width 0.8s ease-out;
+}
+
+.reunion-rate-caption {
+  font-size: 13px;
+  color: var(--color-text-muted, #94a3b8);
+}
+
+/* --- 30 Days Mini Stats Row --- */
+.recent-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.recent-metric-item {
+  background: rgba(15, 23, 42, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 8px;
+  padding: 12px;
+  text-align: center;
+}
+
+.recent-metric-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-text, #f1f5f9);
+}
+
+.recent-metric-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+/* --- Pet Type Breakdown Grid --- */
+.pet-type-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.pet-type-card {
+  background: rgba(15, 23, 42, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pet-type-title {
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text, #f1f5f9);
+}
+
+.pet-type-counts {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11px;
+  color: var(--color-text-muted, #94a3b8);
+}
