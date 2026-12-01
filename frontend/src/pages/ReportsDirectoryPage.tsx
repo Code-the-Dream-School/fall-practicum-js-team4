@@ -1,6 +1,4 @@
 import { useRef } from 'react';
-import { Link } from 'react-router';
-import { PATHS } from '../app/paths';
 import { buttonStyles, textStyles } from '../styles/theme';
 import type { ReportListResponse, ReportType } from '../types/reports';
 import { Icon } from '../components/Icon';
@@ -22,9 +20,6 @@ const CONTENT: Record<
   {
     title: string;
     subtitle: string;
-    cta: string;
-    ctaTo: string;
-    tone: 'lost' | 'found';
     loading: string;
     // Plural, lowercase: "3 lost pets"
     noun: string;
@@ -33,18 +28,12 @@ const CONTENT: Record<
   LOST: {
     title: 'Lost Pets Directory',
     subtitle: 'Community-reported missing pets.',
-    cta: '+ File Lost Pet Report',
-    ctaTo: PATHS.reportLost,
-    tone: 'lost',
     loading: 'Loading lost pets...',
     noun: 'lost pets',
   },
   FOUND: {
     title: 'Found Pets Directory',
     subtitle: 'Pets found and waiting for their families.',
-    cta: '+ File Found Pet Report',
-    ctaTo: PATHS.reportFound,
-    tone: 'found',
     loading: 'Loading found pets...',
     noun: 'found pets',
   },
@@ -102,28 +91,9 @@ export function ReportsDirectoryPage({
 
   return (
     <section style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'flex-end',
-          justifyContent: 'space-between',
-          gap: 16,
-        }}
-      >
-        <div>
-          <h1 style={textStyles.pageTitle}>{content.title}</h1>
-          <p style={textStyles.pageSubtitle}>{content.subtitle}</p>
-        </div>
-        <Link
-          to={content.ctaTo}
-          className={`directory-cta directory-cta--${content.tone}`}
-        >
-          <Icon
-            name={content.tone === 'lost' ? 'add_alert' : 'add_location_alt'}
-          />
-          {content.cta}
-        </Link>
+      <div>
+        <h1 style={textStyles.pageTitle}>{content.title}</h1>
+        <p style={textStyles.pageSubtitle}>{content.subtitle}</p>
       </div>
 
       <ReportFilters

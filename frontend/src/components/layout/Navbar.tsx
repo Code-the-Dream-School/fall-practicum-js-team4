@@ -4,6 +4,7 @@ import { Icon } from '../Icon';
 import { useAuth } from '../../context/useAuth';
 import { PATHS } from '../../app/paths';
 import { buttonStyles, colors, layout } from '../../styles/theme';
+import { CreateReportMenu } from '../../features/reports/components/CreateReportMenu';
 import LogoutButton from '../LogoutButton';
 
 const navLinkStyle = ({ isActive }: { isActive: boolean }): CSSProperties => ({
@@ -102,16 +103,7 @@ export function Navbar({ isMobile }: NavbarProps) {
         )}
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          {!isMobile && (
-            <div style={{ display: 'flex', gap: 8 }}>
-              <Link to={PATHS.reportLost} style={buttonStyles.lost}>
-                + Report Lost
-              </Link>
-              <Link to={PATHS.reportFound} style={buttonStyles.found}>
-                + Report Found
-              </Link>
-            </div>
-          )}
+          {!isMobile && <CreateReportMenu />}
 
           {status === 'authenticated' && user && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
