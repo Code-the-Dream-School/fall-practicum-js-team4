@@ -17,7 +17,7 @@ import { ReportsMap } from '../features/reports/components/ReportsMap';
 import './HomePage.css';
 import { Link } from 'react-router';
 import { PATHS } from '../app/paths';
-import heroImage from '../assets/paw-radar-hero-2.png';
+import heroImage from '../assets/paw-radar-hero.png';
 
 export function HomePage() {
   const { filters, page, updateFilters, clearFilters, setPage } =
