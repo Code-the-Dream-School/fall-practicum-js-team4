@@ -2,6 +2,7 @@ export const PATHS = {
   home: '/',
   lostPets: '/lost-pets',
   foundPets: '/found-pets',
+  reunitedPets: '/reunited-pets',
   petDetails: (id: string) => `/pets/${id}`,
   editReport: (id: string) => `/pets/${id}/edit`,
   reportPet: '/report-pet',

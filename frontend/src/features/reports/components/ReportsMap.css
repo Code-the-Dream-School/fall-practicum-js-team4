@@ -2,6 +2,7 @@
   height: 600px;
   width: 100%;
   border-radius: 12px;
+  isolation: isolate;
 }
 
 .report-map-tiles {
@@ -83,9 +84,22 @@
   color: var(--color-success);
 }
 
+.reports-map .leaflet-control-attribution {
+  background-color: var(--color-surface-high);
+  color: #5ac2e5;
+}
+
+.reports-map .leaflet-control-attribution a {
+  color: #5ac2e5;
+}
+
 @media (max-width: 1024px) {
   .reports-map {
     height: 450px;
+  }
+
+  .report-map__caption {
+    text-align: center;
   }
 }
 

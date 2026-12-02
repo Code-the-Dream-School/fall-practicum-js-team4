@@ -45,17 +45,21 @@ export function BottomNav() {
           <Icon name="pets" />
           <span>Lost</span>
         </NavLink>
-        <NavLink to={PATHS.profile} style={tabStyle}>
-          <Icon name="account_circle" />
-          <span>Profile</span>
-        </NavLink>
         <NavLink to={PATHS.foundPets} style={tabStyle}>
           <Icon name="radar" />
           <span>Found</span>
         </NavLink>
+        <NavLink to={PATHS.reunitedPets} style={tabStyle}>
+          <Icon name="favorite" />
+          <span>Reunited</span>
+        </NavLink>
         <NavLink to={PATHS.analytics} style={tabStyle}>
           <Icon name="insights" />
           <span>Analytics</span>
+        </NavLink>
+        <NavLink to={PATHS.profile} style={tabStyle}>
+          <Icon name="account_circle" />
+          <span>Profile</span>
         </NavLink>
       </nav>
     </>

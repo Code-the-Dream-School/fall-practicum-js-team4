@@ -59,18 +59,31 @@ const resultsSummary = (
 };
 
 interface ReportsDirectoryPageProps {
-  reportType: ReportType;
+  reportType?: ReportType;
+  isReunited?: boolean;
 }
 
 export function ReportsDirectoryPage({
   reportType,
+  isReunited = false,
 }: ReportsDirectoryPageProps) {
-  const content = CONTENT[reportType];
+  const content = isReunited
+    ? {
+        title: 'Reunited Pets Directory',
+        subtitle: 'Pets reunited with their families.',
+        loading: 'Loading reunited pets...',
+        noun: 'reunited pets',
+        cta: '',
+        ctaTo: '',
+        tone: 'lost' as const,
+      }
+    : CONTENT[reportType ?? 'LOST'];
   const { filters, page, updateFilters, clearFilters, setPage } =
     useReportFilters();
   const query = useReports({
     ...filters,
     type: reportType,
+    status: isReunited ? 'REUNITED' : 'ACTIVE',
     // Page 1 is the API's default: leave it out so the request stays short
     page: page > 1 ? page : undefined,
     limit: REPORTS_PER_PAGE,
@@ -142,7 +155,11 @@ export function ReportsDirectoryPage({
               </div>
             ) : (
               <>
-                <ReportGrid reports={data.reports} reportType={reportType} />
+                <ReportGrid
+                  reports={data.reports}
+                  reportType={reportType}
+                  isReunited={isReunited}
+                />
                 <Pagination
                   page={data.page}
                   totalPages={data.totalPages}

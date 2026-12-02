@@ -333,9 +333,14 @@
 .report-card--reunited {
   --status-color: var(--color-success);
 }
+
 .report-card--reunited .report-card__badge {
   background-color: var(--color-success);
   color: var(--color-on-success);
+}
+
+.report-card--reunited .report-card__actions {
+  grid-template-columns: 1fr;
 }
 
 .reports-empty {
@@ -367,18 +372,11 @@
   font-size: 40px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .report-card,
-  .report-card__media img,
-  .report-card__link {
-    transition: none;
-  }
-  .report-card:hover,
-  .report-card:focus-within,
-  .report-card:hover .report-card__media img {
-    transform: none;
-  }
-  .report-card__badge-dot {
-    animation: none;
+@media (max-width: 400px) {
+  .home-results__list .report-card--reunited .report-card__badge {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    white-space: nowrap;
   }
 }

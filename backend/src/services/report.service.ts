@@ -143,7 +143,7 @@ export const getPublicReportById = async (petReportId: number) => {
   const report = await prisma.petReport.findFirst({
     where: {
       petReportId,
-      status: "ACTIVE",
+      status: { in: ["ACTIVE", "REUNITED"] },
     },
     select: PUBLIC_REPORT_SELECT,
   });

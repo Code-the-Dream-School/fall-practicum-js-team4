@@ -87,7 +87,7 @@ export const queryReports = (reports: PublicReport[], request: Request) => {
   const params = new URL(request.url).searchParams;
   const search = params.get('search')?.trim().toLowerCase();
   const matches = (report: PublicReport) =>
-    (['type', 'petType', 'size', 'gender'] as const).every((key) => {
+    (['type', 'status', 'petType', 'size', 'gender'] as const).every((key) => {
       const value = params.get(key);
       const field = key === 'type' ? 'reportType' : key;
       return !value || report[field] === value;

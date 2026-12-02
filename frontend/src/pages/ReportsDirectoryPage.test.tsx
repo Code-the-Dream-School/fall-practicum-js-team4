@@ -232,6 +232,7 @@ describe('Searching and filtering a directory', () => {
       petType: 'DOG',
       sort: 'oldest',
       limit: '6',
+      status: 'ACTIVE',
     });
   });
 
@@ -287,6 +288,7 @@ describe('Searching and filtering a directory', () => {
     expect(Object.fromEntries(requests[0])).toEqual({
       type: 'LOST',
       limit: '6',
+      status: 'ACTIVE',
     });
     expect(screen.queryByText('Active filters:')).not.toBeInTheDocument();
   });
@@ -451,6 +453,7 @@ describe('Moving between pages', () => {
       search: 'pet',
       page: '3',
       limit: '6',
+      status: 'ACTIVE',
     });
 
     await user.selectOptions(
@@ -543,5 +546,91 @@ describe('Moving between pages', () => {
 
     await screen.findByText('Showing 7–12 of 45 lost pets');
     expect(pageButton('Next page')).toBeEnabled();
+  });
+});
+
+describe('Reunited pets directory', () => {
+  beforeEach(() => {
+    const reunitedReport: PublicReport = {
+      ...testReports[0],
+      petReportId: 242,
+      petName: 'Mary Lu',
+      status: 'REUNITED',
+    };
+
+    server.use(
+      http.get(`${API}/api/reports`, ({ request }) =>
+        pagedReportList(
+          queryReports([...testReports, reunitedReport], request),
+          request,
+        ),
+      ),
+    );
+  });
+
+  it('requests reunited reports and shows only reunited pets', async () => {
+    const requests: URLSearchParams[] = [];
+
+    server.use(
+      http.get(`${API}/api/reports`, ({ request }) => {
+        requests.push(new URL(request.url).searchParams);
+
+        return pagedReportList(
+          queryReports(
+            [
+              ...testReports,
+              {
+                ...testReports[0],
+                petReportId: 242,
+                petName: 'Mary Lu',
+                status: 'REUNITED',
+              },
+            ],
+            request,
+          ),
+          request,
+        );
+      }),
+    );
+
+    renderApp('/reunited-pets');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Mary Lu' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Reunited Pets Directory' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Found cat' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Bisquit' }),
+    ).not.toBeInTheDocument();
+    expect(requests[0].get('status')).toBe('REUNITED');
+    expect(requests[0].get('type')).toBeNull();
+    expect(screen.getByRole('link', { name: 'Mary Lu' })).toHaveAttribute(
+      'href',
+      '/pets/242',
+    );
+  });
+
+  it('opens the reunited directory from the main navigation', async () => {
+    const { user } = renderApp('/lost-pets');
+    await screen.findByRole('heading', { name: 'Biscuit' });
+
+    const navigation = screen.getByRole('navigation', {
+      name: 'Main navigation',
+    });
+    const link = within(navigation).getByRole('link', {
+      name: 'Reunited Pets',
+    });
+
+    expect(link).toHaveAttribute('href', '/reunited-pets');
+    await user.click(link);
+    expect(
+      await screen.findByRole('heading', { name: 'Mary Lu' }),
+    ).toBeInTheDocument();
+    expect(link).toHaveAttribute('aria-current', 'page');
   });
 });
