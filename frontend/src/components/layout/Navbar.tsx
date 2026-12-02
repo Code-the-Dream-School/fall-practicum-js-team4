@@ -6,6 +6,7 @@ import { PATHS } from '../../app/paths';
 import { buttonStyles, colors, layout } from '../../styles/theme';
 import { CreateReportMenu } from '../../features/reports/components/CreateReportMenu';
 import LogoutButton from '../LogoutButton';
+import logo from '../../assets/logo.png';
 
 const navLinkStyle = ({ isActive }: { isActive: boolean }): CSSProperties => ({
   padding: '8px 12px',
@@ -72,17 +73,17 @@ export function Navbar({ isMobile }: NavbarProps) {
         <Link
           to={PATHS.home}
           style={{
-            display: 'flex',
-            alignItems: 'center',
             gap: 8,
             fontSize: 20,
             fontWeight: 700,
             color: colors.text,
-            textDecoration: 'none',
           }}
         >
-          <Icon name="radar" />
-          PawRadar
+          <img
+            src={logo}
+            alt="PawRadar"
+            style={{ height: 52, width: 'auto', display: 'block' }}
+          />
         </Link>
 
         {!isMobile && (

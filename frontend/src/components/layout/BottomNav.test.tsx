@@ -29,13 +29,16 @@ describe('BottomNav', () => {
       'href',
       '/profile',
     );
-    expect(
-      screen.getByRole('button', { name: /file new report/i }),
-    ).toHaveAttribute('aria-haspopup', 'menu');
-
     expect(screen.getByRole('link', { name: /reunited/i })).toHaveAttribute(
       'href',
       '/reunited-pets',
     );
+    expect(screen.getByRole('link', { name: /analytics/i })).toHaveAttribute(
+      'href',
+      '/analytics',
+    );
+    expect(
+      screen.getByRole('button', { name: /file new report/i }),
+    ).toHaveAttribute('aria-haspopup', 'menu');
   });
 });
