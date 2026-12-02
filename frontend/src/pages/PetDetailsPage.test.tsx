@@ -8,6 +8,7 @@ import { milo, luna } from '../test/reports';
 import {
   API,
   errorResponse,
+  pagedReportList,
   server,
   signedIn,
   testReports,
@@ -16,6 +17,13 @@ import type { PetReport, PublicReport } from '../types/reports';
 
 const successResponse = (data: PetReport | PublicReport) =>
   HttpResponse.json({ success: true, data });
+
+const reunitedReport: PublicReport = {
+  ...testReports[0],
+  petReportId: 233,
+  petName: 'Luna',
+  status: 'REUNITED',
+};
 
 describe('PetDetailsPage', () => {
   it('loads an ACTIVE report for a guest using only the public endpoint', async () => {
@@ -500,5 +508,85 @@ describe('PetDetailsPage', () => {
     // The report must be retrieved through the public endpoint.
     expect(requests[0]).toBe('owner');
     expect(requests).toContain('public');
+  });
+
+  it.each([
+    { viewer: 'a guest', authenticated: false },
+    { viewer: 'an authenticated nonowner', authenticated: true },
+  ])(
+    'shows public REUNITED details to $viewer with the correct back link',
+    async ({ authenticated }) => {
+      if (authenticated) signedIn();
+
+      const requests: string[] = [];
+
+      server.use(
+        http.get(`${API}/api/reports/:id`, () => {
+          requests.push('owner');
+          return errorResponse(403, 'FORBIDDEN');
+        }),
+        http.get(`${API}/api/reports/:id/public`, () => {
+          requests.push('public');
+          return successResponse(reunitedReport);
+        }),
+      );
+      renderApp(PATHS.petDetails('2'));
+      expect(
+        await screen.findByRole('heading', {
+          name: 'Luna',
+          level: 1,
+        }),
+      ).toBeInTheDocument();
+      expect(screen.getByText('Reunited')).toHaveAttribute(
+        'data-status',
+        'REUNITED',
+      );
+      expect(
+        screen.queryByRole('link', { name: 'Edit report' }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.getByRole('link', { name: /Back to Reunited Pets/ }),
+      ).toHaveAttribute('href', PATHS.reunitedPets);
+      expect(requests).toEqual(
+        authenticated ? ['owner', 'public'] : ['public'],
+      );
+    },
+  );
+
+  it('returns to the Reunited directory with its filters preserved', async () => {
+    server.use(
+      http.get(`${API}/api/reports`, ({ request }) =>
+        pagedReportList([reunitedReport], request),
+      ),
+      http.get(`${API}/api/reports/:id/public`, () =>
+        successResponse(reunitedReport),
+      ),
+    );
+
+    const directoryUrl = `${PATHS.reunitedPets}?sort=oldest`;
+    const { user } = renderApp(directoryUrl);
+
+    await user.click(await screen.findByRole('link', { name: 'Luna' }));
+
+    expect(
+      await screen.findByRole('heading', { name: 'Luna', level: 1 }),
+    ).toBeInTheDocument();
+    const backLink = screen.getByRole('link', {
+      name: /Back to Reunited Pets/,
+    });
+
+    expect(backLink).toHaveAttribute('href', directoryUrl);
+
+    await user.click(backLink);
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Reunited Pets Directory',
+        level: 1,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByRole('link', { name: 'Luna' }),
+    ).toBeInTheDocument();
   });
 });

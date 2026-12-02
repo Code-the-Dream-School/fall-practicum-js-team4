@@ -1229,6 +1229,23 @@ describe("GET /api/reports/:id/public", () => {
       expect(prisma.petReport.findFirst).not.toHaveBeenCalled();
     },
   );
+
+  it("returns 404 for a CLOSED report, including for its owner", async () => {
+    const closed = await ownerAgent.patch(`/api/reports/${reportId}/close`).send({
+      reason: "OTHER",
+    });
+
+    expect(closed.status).toBe(200);
+    expect(closed.body.data.status).toBe("CLOSED");
+
+    const guestRes = await request(app).get(`/api/reports/${reportId}/public`);
+    const ownerRes = await ownerAgent.get(`/api/reports/${reportId}/public`);
+
+    for (const res of [guestRes, ownerRes]) {
+      expect(res.status).toBe(404);
+      expect(res.body).toMatchObject({ success: false, code: "NOT_FOUND" });
+    }
+  });
 });
 
 describe("GET /api/reports", () => {
