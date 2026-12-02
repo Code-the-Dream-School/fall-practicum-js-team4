@@ -78,8 +78,22 @@ export function ReportsDirectoryPage({
         tone: 'lost' as const,
       }
     : CONTENT[reportType ?? 'LOST'];
-  const { filters, page, updateFilters, clearFilters, setPage } =
-    useReportFilters();
+  const {
+    filters: urlFilters,
+    page,
+    updateFilters,
+    clearFilters,
+    setPage,
+  } = useReportFilters();
+
+  // Ignore URL type and status filters to preserve each directory's intended results
+
+  const filters = {
+    ...urlFilters,
+    type: undefined,
+    status: undefined,
+  };
+
   const query = useReports({
     ...filters,
     type: reportType,

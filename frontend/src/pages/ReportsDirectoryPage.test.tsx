@@ -281,6 +281,58 @@ describe('Searching and filtering a directory', () => {
     expect(await screen.findByText('3 lost pets')).toBeInTheDocument();
   });
 
+  it.each([
+    '/lost-pets?type=FOUND',
+    '/lost-pets?status=REUNITED',
+    '/lost-pets?type=LOST&status=ACTIVE',
+  ])('ignores unsupported directory filters in %s', async (path) => {
+    renderApp(path);
+
+    await vi.waitFor(() => {
+      expect(requests.length).toBeGreaterThan(0);
+    });
+
+    expect(requests[0].get('type')).toBe('LOST');
+    expect(requests[0].get('status') ?? 'ACTIVE').toBe('ACTIVE');
+    expect(await screen.findByText('3 lost pets')).toBeInTheDocument();
+    expect(screen.queryByText('Active filters:')).not.toBeInTheDocument();
+  });
+
+  it('preserves supported filters while ignoring unsupported ones', async () => {
+    renderApp('/lost-pets?type=FOUND&status=REUNITED&petType=DOG');
+
+    expect(
+      await screen.findByText('2 lost pets match your filters'),
+    ).toBeInTheDocument();
+
+    expect(requests[0].get('type')).toBe('LOST');
+    expect(requests[0].get('status') ?? 'ACTIVE').toBe('ACTIVE');
+    expect(requests[0].get('petType')).toBe('DOG');
+    expect(
+      screen.getByRole('button', { name: 'Remove filter: Dogs' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Remove filter: Found' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Remove filter: Reunited' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('shows the normal empty state when only unsupported filters are present', async () => {
+    renderApp('/found-pets?type=LOST&status=REUNITED');
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'No found pets reported right now',
+      }),
+    ).toBeInTheDocument();
+
+    expect(requests[0].get('type')).toBe('FOUND');
+    expect(requests[0].get('status') ?? 'ACTIVE').toBe('ACTIVE');
+    expect(screen.queryByText('Active filters:')).not.toBeInTheDocument();
+  });
+
   it('ignores filter values it does not know in a shared link', async () => {
     renderApp('/lost-pets?size=HUGE&petType=dragon');
 
@@ -568,52 +620,63 @@ describe('Reunited pets directory', () => {
     );
   });
 
-  it('requests reunited reports and shows only reunited pets', async () => {
-    const requests: URLSearchParams[] = [];
+  it.each([
+    '/reunited-pets',
+    '/reunited-pets?status=ACTIVE',
+    '/reunited-pets?type=LOST',
+    '/reunited-pets?type=FOUND&status=ACTIVE',
+  ])(
+    'requests reunited reports and shows only reunited pets for %s',
+    async (path) => {
+      const requests: URLSearchParams[] = [];
 
-    server.use(
-      http.get(`${API}/api/reports`, ({ request }) => {
-        requests.push(new URL(request.url).searchParams);
+      server.use(
+        http.get(`${API}/api/reports`, ({ request }) => {
+          requests.push(new URL(request.url).searchParams);
 
-        return pagedReportList(
-          queryReports(
-            [
-              ...testReports,
-              {
-                ...testReports[0],
-                petReportId: 242,
-                petName: 'Mary Lu',
-                status: 'REUNITED',
-              },
-            ],
+          return pagedReportList(
+            queryReports(
+              [
+                ...testReports,
+                {
+                  ...testReports[0],
+                  petReportId: 242,
+                  petName: 'Mary Lu',
+                  status: 'REUNITED',
+                },
+              ],
+              request,
+            ),
             request,
-          ),
-          request,
-        );
-      }),
-    );
+          );
+        }),
+      );
 
-    renderApp('/reunited-pets');
+      renderApp(path);
 
-    expect(
-      await screen.findByRole('heading', { name: 'Mary Lu' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('heading', { name: 'Reunited Pets Directory' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole('heading', { name: 'Found cat' }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('heading', { name: 'Bisquit' }),
-    ).not.toBeInTheDocument();
-    expect(requests[0].get('status')).toBe('REUNITED');
-    expect(requests[0].get('type')).toBeNull();
-    expect(screen.getByRole('link', { name: 'Mary Lu' })).toHaveAttribute(
-      'href',
-      '/pets/242',
-    );
-  });
+      expect(
+        await screen.findByRole('heading', { name: 'Mary Lu' }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', { name: 'Reunited Pets Directory' }),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole('heading', { name: 'Found cat' }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('heading', { name: 'Biscuit' }),
+      ).not.toBeInTheDocument();
+      expect(requests[0].get('status')).toBe('REUNITED');
+      expect(requests[0].get('type')).toBeNull();
+      expect(screen.getByText('1 reunited pet')).toBeInTheDocument();
+      expect(screen.queryByText('Active filters:')).not.toBeInTheDocument();
+
+      expect(screen.getByRole('link', { name: 'Mary Lu' })).toHaveAttribute(
+        'href',
+        '/pets/242',
+      );
+    },
+  );
 
   it('opens the reunited directory from the main navigation', async () => {
     const { user } = renderApp('/lost-pets');
