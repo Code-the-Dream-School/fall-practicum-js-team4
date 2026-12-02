@@ -1,8 +1,9 @@
 import type { CSSProperties } from 'react';
-import { Link, NavLink } from 'react-router';
+import { NavLink } from 'react-router';
 import { Icon } from '../Icon';
 import { PATHS } from '../../app/paths';
 import { colors, layout } from '../../styles/theme';
+import { CreateReportMenu } from '../../features/reports/components/CreateReportMenu';
 
 const tabStyle = ({ isActive }: { isActive: boolean }): CSSProperties => ({
   flex: 1,
@@ -19,28 +20,7 @@ const tabStyle = ({ isActive }: { isActive: boolean }): CSSProperties => ({
 export function BottomNav() {
   return (
     <>
-      <Link
-        to={PATHS.reportPet}
-        aria-label="Report a pet"
-        style={{
-          position: 'fixed',
-          right: 16,
-          bottom: layout.bottomNavHeight + 16,
-          zIndex: 60,
-          width: 56,
-          height: 56,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          borderRadius: '50%',
-          backgroundColor: colors.lost,
-          color: '#fff',
-          textDecoration: 'none',
-          boxShadow: '0 4px 12px rgba(0, 0, 0, 0.4)',
-        }}
-      >
-        <Icon name="add" />
-      </Link>
+      <CreateReportMenu variant="fab" />
 
       <nav
         aria-label="Mobile navigation"

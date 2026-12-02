@@ -202,9 +202,6 @@ export function MyReportsList() {
             </span>
           )}
         </div>
-        <Link to={PATHS.reportPet} className="my-reports-header__new">
-          <Icon name="emergency_share" />+ File New Report
-        </Link>
       </div>
 
       <QueryView query={query} loading="Loading your reports…">

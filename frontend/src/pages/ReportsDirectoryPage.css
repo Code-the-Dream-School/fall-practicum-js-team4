@@ -23,7 +23,7 @@
   border-radius: 4px;
 }
 
-/* "+ File Lost Pet Report": glows in the page's colour, brighter on hover */
+/* Report buttons on the Home page: glow in their colour, brighter on hover */
 .directory-cta {
   --accent: var(--color-primary);
 
