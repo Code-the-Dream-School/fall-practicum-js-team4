@@ -1,7 +1,7 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { GoogleSignInButton } from './GoogleSignInButton';
-import { getGoogleEmail } from '../googleAuth';
+import { getGoogleClientId, getGoogleEmail } from '../googleAuth';
 import { ApiError } from '../../../services/api';
 import { login, loginWithGoogle, linkGoogle } from '../../../services/authApi';
 import type { User } from '../../../services/authApi';
@@ -11,6 +11,7 @@ interface GoogleAuthFlowProps {
   rememberMe: boolean;
   disabled: boolean;
   onActiveChange: (active: boolean) => void;
+  onLinkingChange?: (linking: boolean) => void;
   onAuthenticated: (
     user: User,
     message: string,
@@ -46,6 +47,7 @@ export function GoogleAuthFlow({
   rememberMe,
   disabled,
   onActiveChange,
+  onLinkingChange,
   onAuthenticated,
 }: GoogleAuthFlowProps) {
   const [pendingAccount, setPendingAccount] =
@@ -54,6 +56,13 @@ export function GoogleAuthFlow({
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
+  const passwordRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (pendingAccount && !busy && !disabled) {
+      passwordRef.current?.focus();
+    }
+  }, [pendingAccount, busy, disabled]);
 
   const handleCredential = async (credential: string) => {
     if (disabled || inFlight.current || pendingAccount) return;
@@ -81,6 +90,7 @@ export function GoogleAuthFlow({
         try {
           const email = getGoogleEmail(credential);
           setPendingAccount({ credential, email });
+          onLinkingChange?.(true);
           awaitingPassword = true;
         } catch {
           setError(
@@ -147,6 +157,7 @@ export function GoogleAuthFlow({
 
       if (signedInUser) {
         setPendingAccount(null);
+        onLinkingChange?.(false);
         onActiveChange(false);
       }
     }
@@ -158,10 +169,11 @@ export function GoogleAuthFlow({
     setPendingAccount(null);
     setPassword('');
     setError('');
+    onLinkingChange?.(false);
     onActiveChange(false);
   };
 
-  if (!import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim()) return null;
+  if (!getGoogleClientId()) return null;
 
   return (
     <div className="google-auth">
@@ -170,8 +182,8 @@ export function GoogleAuthFlow({
       {pendingAccount ? (
         <form onSubmit={handleLink}>
           <p>
-            You already have an account with this email. Enter your password to
-            connect Google.
+            An account with this email already exists. Enter your PawRadar
+            password to connect Google.
           </p>
 
           <p>{pendingAccount.email}</p>
@@ -179,6 +191,7 @@ export function GoogleAuthFlow({
           <label>
             Password
             <input
+              ref={passwordRef}
               type="password"
               autoComplete="current-password"
               value={password}

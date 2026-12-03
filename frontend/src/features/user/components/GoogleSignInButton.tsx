@@ -1,4 +1,5 @@
 import { GoogleLogin } from '@react-oauth/google';
+import { getGoogleClientId } from '../googleAuth';
 
 interface GoogleSignInButtonProps {
   onCredential: (credential: string) => void;
@@ -9,7 +10,7 @@ export function GoogleSignInButton({
   onCredential,
   onError,
 }: GoogleSignInButtonProps) {
-  if (!import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim()) {
+  if (!getGoogleClientId()) {
     return null;
   }
 

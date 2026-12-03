@@ -4,9 +4,10 @@ import { AppRoutes } from './AppRoutes';
 import { AuthProvider } from './context/AuthProvider';
 import { QueryProvider } from './app/QueryProvider';
 
-const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim();
+import { getGoogleClientId } from './features/user/googleAuth';
 
 function App() {
+  const googleClientId = getGoogleClientId();
   const app = (
     <AuthProvider>
       <QueryProvider>

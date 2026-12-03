@@ -45,8 +45,14 @@
   padding: 0.875rem 1rem;
   border: 1px solid rgb(255 255 255 / 0.1);
   border-radius: 0.75rem;
-  background: var(--color-on-surface);
+  background: var(--color-surface-low);
+  color: var(--color-on-surface);
   font: inherit;
+  font-size: 0.875rem;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    background 0.2s;
 }
 
 .google-auth form button {
@@ -71,6 +77,12 @@
 .google-auth form button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+.google-auth form input:focus {
+  border-color: var(--color-secondary);
+  background: #1d2026;
+  box-shadow: 0 0 16px rgb(0 210 255 / 0.25);
 }
 
 .google-auth form input:focus-visible,

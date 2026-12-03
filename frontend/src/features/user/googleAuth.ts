@@ -1,3 +1,7 @@
+export function getGoogleClientId(): string {
+  return import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim() ?? '';
+}
+
 // Reads the email for the password login step
 // Google identity verification remains the backend's responsibility
 export function getGoogleEmail(credential: string): string {

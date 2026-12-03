@@ -33,6 +33,7 @@ export function LoginPage() {
   const [signedInUser, setSignedInUser] = useState<User | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [googleActive, setGoogleActive] = useState(false);
+  const [googleLinking, setGoogleLinking] = useState(false);
 
   useEffect(() => {
     if (signedOutByUser) {
@@ -167,83 +168,87 @@ export function LoginPage() {
           </div>
         )}
 
-        <form
-          className="login__form"
-          onSubmit={handleSubmit(onSubmit)}
-          noValidate
-        >
-          <div className="login__field">
-            <label htmlFor="login-email">
-              Email address <span className="login__required">*</span>
-            </label>
-            <div className="login__input">
-              <Icon name="mail" className="login__input-icon" />
-              <input
-                id="login-email"
-                type="email"
-                autoComplete="email"
-                placeholder="you@example.com"
-                aria-invalid={errors.email ? 'true' : 'false'}
-                aria-describedby={
-                  errors.email ? 'login-email-error' : undefined
-                }
-                {...register('email', loginRules.email)}
-              />
+        {!googleLinking && (
+          <form
+            className="login__form"
+            onSubmit={handleSubmit(onSubmit)}
+            noValidate
+          >
+            <div className="login__field">
+              <label htmlFor="login-email">
+                Email address <span className="login__required">*</span>
+              </label>
+              <div className="login__input">
+                <Icon name="mail" className="login__input-icon" />
+                <input
+                  id="login-email"
+                  type="email"
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  aria-invalid={errors.email ? 'true' : 'false'}
+                  aria-describedby={
+                    errors.email ? 'login-email-error' : undefined
+                  }
+                  {...register('email', loginRules.email)}
+                />
+              </div>
+              {errors.email && (
+                <p id="login-email-error" className="login__error">
+                  {errors.email.message}
+                </p>
+              )}
             </div>
-            {errors.email && (
-              <p id="login-email-error" className="login__error">
-                {errors.email.message}
-              </p>
-            )}
-          </div>
 
-          <div className="login__field">
-            <label htmlFor="login-password">
-              Password <span className="login__required">*</span>
-            </label>
-            <div className="login__input">
-              <Icon name="lock" className="login__input-icon" />
-              <input
-                id="login-password"
-                type={showPassword ? 'text' : 'password'}
-                autoComplete="current-password"
-                placeholder="••••••••••••"
-                aria-invalid={errors.password ? 'true' : 'false'}
-                aria-describedby={
-                  errors.password ? 'login-password-error' : undefined
-                }
-                {...register('password', loginRules.password)}
-              />
-              <button
-                type="button"
-                className="login__toggle"
-                onClick={() => setShowPassword((shown) => !shown)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-                aria-pressed={showPassword}
-              >
-                <Icon name={showPassword ? 'visibility_off' : 'visibility'} />
-              </button>
+            <div className="login__field">
+              <label htmlFor="login-password">
+                Password <span className="login__required">*</span>
+              </label>
+              <div className="login__input">
+                <Icon name="lock" className="login__input-icon" />
+                <input
+                  id="login-password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  placeholder="••••••••••••"
+                  aria-invalid={errors.password ? 'true' : 'false'}
+                  aria-describedby={
+                    errors.password ? 'login-password-error' : undefined
+                  }
+                  {...register('password', loginRules.password)}
+                />
+                <button
+                  type="button"
+                  className="login__toggle"
+                  onClick={() => setShowPassword((shown) => !shown)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPassword}
+                >
+                  <Icon name={showPassword ? 'visibility_off' : 'visibility'} />
+                </button>
+              </div>
+              {errors.password && (
+                <p id="login-password-error" className="login__error">
+                  {errors.password.message}
+                </p>
+              )}
             </div>
-            {errors.password && (
-              <p id="login-password-error" className="login__error">
-                {errors.password.message}
-              </p>
-            )}
-          </div>
 
-          <label className="login__remember">
-            <input type="checkbox" {...register('rememberMe')} />
-            <span className="login__checkbox" aria-hidden="true">
-              <Icon name="check" />
-            </span>
-            <span>Remember this terminal</span>
-          </label>
+            <label className="login__remember">
+              <input type="checkbox" {...register('rememberMe')} />
+              <span className="login__checkbox" aria-hidden="true">
+                <Icon name="check" />
+              </span>
+              <span>Remember this terminal</span>
+            </label>
 
-          <button type="submit" className="login__submit" disabled={busy}>
-            <Icon name="radar" className="login__submit-icon" />
-            <span>{isSubmitting ? 'Signing in…' : 'Sign In to PawRadar'}</span>
-          </button>
-        </form>
+            <button type="submit" className="login__submit" disabled={busy}>
+              <Icon name="radar" className="login__submit-icon" />
+              <span>
+                {isSubmitting ? 'Signing in…' : 'Sign In to PawRadar'}
+              </span>
+            </button>
+          </form>
+        )}
 
         <GoogleAuthFlow
           rememberMe={rememberMe}
@@ -252,6 +257,7 @@ export function LoginPage() {
             setGoogleActive(active);
             if (active) setFeedback(null);
           }}
+          onLinkingChange={setGoogleLinking}
           onAuthenticated={handleGoogleAuthenticated}
         />
 

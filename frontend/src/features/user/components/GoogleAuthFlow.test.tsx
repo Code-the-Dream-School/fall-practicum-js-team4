@@ -258,6 +258,69 @@ describe('GoogleAuthFlow', () => {
     );
   });
 
+  it('hides the login form during account linking and restores it on cancel', async () => {
+    server.use(
+      http.post(`${API}/api/auth/google`, () =>
+        errorResponse(409, 'GOOGLE_ACCOUNT_NOT_LINKED'),
+      ),
+    );
+
+    const { user } = renderApp('/login');
+
+    const rememberMe = await screen.findByRole('checkbox', {
+      name: /remember this terminal/i,
+    });
+
+    await user.click(rememberMe);
+
+    await user.click(
+      screen.getByRole('button', { name: 'Continue with Google' }),
+    );
+
+    const passwordInput = await screen.findByLabelText('Password');
+
+    expect(screen.queryByLabelText(/email address/i)).not.toBeInTheDocument();
+
+    expect(
+      screen.queryByRole('button', { name: 'Sign In to PawRadar' }),
+    ).not.toBeInTheDocument();
+
+    expect(screen.getByText(testUser.email)).toBeInTheDocument();
+
+    expect(
+      screen.getByText(
+        'An account with this email already exists. Enter your PawRadar password to connect Google.',
+      ),
+    ).toBeInTheDocument();
+
+    await waitFor(() => expect(passwordInput).toHaveFocus());
+
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(screen.getByLabelText(/email address/i)).toBeInTheDocument();
+
+    expect(
+      screen.getByRole('button', { name: 'Sign In to PawRadar' }),
+    ).toBeEnabled();
+
+    expect(
+      screen.getByRole('checkbox', { name: /remember this terminal/i }),
+    ).not.toBeChecked();
+  });
+
+  it.each(['', '  '])(
+    'does not render Google authentication without a usable client ID',
+    (clientId) => {
+      vi.stubEnv('VITE_GOOGLE_CLIENT_ID', clientId);
+
+      setup();
+
+      expect(
+        screen.queryByRole('button', { name: 'Continue with Google' }),
+      ).not.toBeInTheDocument();
+    },
+  );
+
   it('returns to the protected page after Google sign-in', async () => {
     let requestBody: unknown;
 
