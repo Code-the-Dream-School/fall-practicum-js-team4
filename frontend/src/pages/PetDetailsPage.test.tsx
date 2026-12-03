@@ -227,7 +227,9 @@ describe('PetDetailsPage', () => {
     expect(requests).toEqual(['owner', 'public']);
   });
 
-  it('does not expose a REUNITED report to a guest', async () => {
+  ////////////////////////////////////////////////////////////////
+
+  it('does not expose a CLOSED report to a guest', async () => {
     const requests: string[] = [];
 
     server.use(
@@ -251,7 +253,7 @@ describe('PetDetailsPage', () => {
     expect(requests).toEqual(['public']);
   });
 
-  it('does not expose a REUNITED report to an authenticated nonowner', async () => {
+  it('does not expose a CLOSED report to an authenticated nonowner', async () => {
     signedIn();
     const requests: string[] = [];
 
