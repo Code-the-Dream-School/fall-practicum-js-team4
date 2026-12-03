@@ -332,6 +332,7 @@
 
 .report-card--reunited {
   --accent: var(--color-success);
+  --accent-text: var(--color-success);
   --status-color: var(--color-success);
 }
 

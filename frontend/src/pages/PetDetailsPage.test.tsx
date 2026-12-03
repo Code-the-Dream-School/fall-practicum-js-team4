@@ -227,8 +227,6 @@ describe('PetDetailsPage', () => {
     expect(requests).toEqual(['owner', 'public']);
   });
 
-  ////////////////////////////////////////////////////////////////
-
   it('does not expose a CLOSED report to a guest', async () => {
     const requests: string[] = [];
 
