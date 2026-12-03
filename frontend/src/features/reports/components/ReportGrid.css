@@ -344,6 +344,10 @@
   grid-template-columns: 1fr;
 }
 
+.report-card--reunited:hover .report-card__link {
+  color: var(--color-success);
+}
+
 .reports-empty {
   display: flex;
   flex-direction: column;
