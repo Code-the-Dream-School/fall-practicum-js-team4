@@ -34,7 +34,7 @@ describe('AuthProvider', () => {
     expect(
       await screen.findByText('status: authenticated'),
     ).toBeInTheDocument();
-    expect(auth.user).toEqual(testUser);
+    await waitFor(() => expect(auth.user).toEqual(testUser));
   });
 
   it('is signed out when the session check fails', async () => {
