@@ -331,6 +331,8 @@
 }
 
 .report-card--reunited {
+  --accent: var(--color-success);
+  --accent-text: var(--color-success);
   --status-color: var(--color-success);
 }
 
@@ -341,6 +343,10 @@
 
 .report-card--reunited .report-card__actions {
   grid-template-columns: 1fr;
+}
+
+.report-card--reunited:hover .report-card__link {
+  color: var(--color-success);
 }
 
 .reports-empty {
