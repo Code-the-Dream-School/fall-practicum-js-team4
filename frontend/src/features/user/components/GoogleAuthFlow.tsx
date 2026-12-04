@@ -135,7 +135,7 @@ export function GoogleAuthFlow({
 
       onAuthenticated(
         user,
-        'Google connected. You can sign in with either method now.',
+        'Google connected. You can now sign in with Google or your PawRadar password.',
         'success',
       );
     } catch (err) {

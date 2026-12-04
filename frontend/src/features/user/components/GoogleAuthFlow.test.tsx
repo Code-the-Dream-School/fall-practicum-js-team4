@@ -129,7 +129,7 @@ describe('GoogleAuthFlow', () => {
     await waitFor(() =>
       expect(onAuthenticated).toHaveBeenCalledWith(
         testUser,
-        'Google connected. You can sign in with either method now.',
+        'Google connected. You can now sign in with Google or your PawRadar password.',
         'success',
       ),
     );
@@ -308,6 +308,56 @@ describe('GoogleAuthFlow', () => {
     ).not.toBeChecked();
   });
 
+  it('hides the signup form during account linking and restores it on cancel', async () => {
+    server.use(
+      http.post(`${API}/api/auth/google`, () =>
+        errorResponse(409, 'GOOGLE_ACCOUNT_NOT_LINKED'),
+      ),
+    );
+
+    const { user } = renderApp('/register');
+
+    await user.type(await screen.findByLabelText('Full Name'), 'Test Name');
+
+    await user.click(
+      screen.getByRole('button', { name: 'Continue with Google' }),
+    );
+
+    await screen.findByRole('button', { name: 'Connect Google' });
+
+    expect(screen.queryByLabelText('Full Name')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Email Address')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Confirm Password')).not.toBeInTheDocument();
+
+    expect(
+      screen.queryByRole('button', { name: 'Create Account' }),
+    ).not.toBeInTheDocument();
+
+    const passwordInput = screen.getByLabelText('Password', {
+      exact: true,
+    });
+
+    expect(screen.getByText(testUser.email)).toBeInTheDocument();
+
+    expect(
+      screen.getByText(
+        'An account with this email already exists. Enter your PawRadar password to connect Google.',
+      ),
+    ).toBeInTheDocument();
+
+    await waitFor(() => expect(passwordInput).toHaveFocus());
+
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(screen.getByLabelText('Full Name')).toHaveValue('Test Name');
+    expect(screen.getByLabelText('Email Address')).toBeInTheDocument();
+    expect(screen.getByLabelText('Confirm Password')).toBeInTheDocument();
+
+    expect(
+      screen.queryByRole('button', { name: 'Create Account' }),
+    ).toBeEnabled();
+  });
+
   it.each(['', '  '])(
     'does not render Google authentication without a usable client ID',
     (clientId) => {
@@ -395,5 +445,46 @@ describe('GoogleAuthFlow', () => {
       credential,
       rememberMe: true,
     });
+  });
+
+  it('opens the profile after connecting Google from signup', async () => {
+    server.use(
+      http.post(`${API}/api/auth/google`, () =>
+        errorResponse(409, 'GOOGLE_ACCOUNT_NOT_LINKED'),
+      ),
+
+      http.post(`${API}/api/auth/google/link`, () =>
+        HttpResponse.json({
+          success: true,
+          data: { user: testUser },
+        }),
+      ),
+    );
+
+    const { user } = renderApp('/register');
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Continue with Google',
+      }),
+    );
+
+    await user.type(await screen.findByLabelText('Password'), testPassword);
+
+    await user.click(screen.getByRole('button', { name: 'Connect Google' }));
+
+    expect(
+      await screen.findByText(
+        'Google connected. You can now sign in with Google or your PawRadar password.',
+      ),
+    ).toBeInTheDocument();
+
+    expect(
+      await screen.findByRole(
+        'heading',
+        { name: `${testUser.name}'s profile` },
+        { timeout: 3000 },
+      ),
+    ).toBeInTheDocument();
   });
 });
