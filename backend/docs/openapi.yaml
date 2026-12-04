@@ -561,12 +561,12 @@ paths:
     get:
       tags: [Reports]
       operationId: getPublicReportById
-      summary: Get public details of an active pet report
+      summary: Get public details of an active or reunited pet report
       description: >-
-        Allows anonymous visitors to retrieve an ACTIVE lost or found
-        report by ID. Returns only public-safe fields, excluding userId,
-        contactInfo, exact coordinates, and Cloudinary publicId.
-        Reports that do not exist or are not ACTIVE return 404.
+        Allows anonymous visitors to retrieve a lost or found
+        report with status ACTIVE or REUNITED by ID. Returns only public-safe fields, 
+        excluding userId, contactInfo, exact coordinates, and Cloudinary publicId.
+        Reports that do not exist or have status CLOSED return 404.
       security: []
 
       parameters:

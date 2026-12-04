@@ -20,6 +20,16 @@ export interface LoginInput {
   rememberMe: boolean;
 }
 
+export interface GoogleLoginInput {
+  credential: string;
+  rememberMe: boolean;
+}
+
+export interface LinkGoogleInput {
+  credential: string;
+  password: string;
+}
+
 // A "success" without a user would leave the app signed in as nobody
 const userFrom = (data: { user?: User } | null) => {
   if (!data?.user) {
@@ -44,6 +54,22 @@ export const register = async (input: RegisterInput) =>
 export const login = async (input: LoginInput) =>
   userFrom(
     await apiRequest<{ user?: User }>('/api/auth/login', {
+      method: 'POST',
+      body: input,
+    }),
+  );
+
+export const loginWithGoogle = async (input: GoogleLoginInput) =>
+  userFrom(
+    await apiRequest<{ user?: User }>('/api/auth/google', {
+      method: 'POST',
+      body: input,
+    }),
+  );
+
+export const linkGoogle = async (input: LinkGoogleInput) =>
+  userFrom(
+    await apiRequest<{ user?: User }>('/api/auth/google/link', {
       method: 'POST',
       body: input,
     }),
