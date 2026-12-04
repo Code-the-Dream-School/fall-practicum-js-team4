@@ -19,7 +19,9 @@ function App() {
   );
 
   return googleClientId ? (
-    <GoogleOAuthProvider clientId={googleClientId}>{app}</GoogleOAuthProvider>
+    <GoogleOAuthProvider clientId={googleClientId} locale="en">
+      {app}
+    </GoogleOAuthProvider>
   ) : (
     app
   );
