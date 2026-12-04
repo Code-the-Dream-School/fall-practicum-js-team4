@@ -84,10 +84,9 @@ export function ReportsDirectoryPage({
     updateFilters,
     clearFilters,
     setPage,
-  } = useReportFilters();
+  } = useReportFilters({ excludeTypeAndStatus: true });
 
-  // Ignore URL type and status filters to preserve each directory's intended results
-
+  // Ignore URL type and status filters because the hook is shared with Home
   const filters = {
     ...urlFilters,
     type: undefined,
