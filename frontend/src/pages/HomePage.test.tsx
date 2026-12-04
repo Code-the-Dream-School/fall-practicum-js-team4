@@ -5,20 +5,25 @@ import { http, HttpResponse } from 'msw';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { createQueryClient } from '../app/queryClient';
-import { API, server } from '../test/server';
+import { API, pagedReportList, server, testReports } from '../test/server';
+import type { PublicReport } from '../types/reports';
 import { HomePage } from './HomePage';
 
 vi.mock('../features/reports/components/ReportsMap', () => ({
   ReportsMap: () => null,
 }));
 
-function renderHome() {
+function renderHome(reports: PublicReport[] = []) {
   const requests = vi.fn();
 
   server.use(
     http.get(`${API}/api/reports`, ({ request }) => {
       const params = Object.fromEntries(new URL(request.url).searchParams);
       requests(params);
+
+      if (reports.length > 0) {
+        return pagedReportList(reports, request);
+      }
 
       return HttpResponse.json({
         success: true,
@@ -131,5 +136,53 @@ describe('HomePage filters', () => {
     });
 
     expect(requests.mock.lastCall?.[0]).not.toHaveProperty('status');
+  });
+
+  it('5. preserves report type and status when changing pages', async () => {
+    const reports: PublicReport[] = Array.from({ length: 45 }, (_, i) => ({
+      ...testReports[0],
+      petReportId: 100 + i,
+      petName: `Pet ${i + 1}`,
+      status: 'REUNITED',
+    }));
+
+    const { user, requests } = renderHome(reports);
+
+    await screen.findByRole('button', { name: 'Next page' });
+
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: 'Report type' }),
+      'LOST',
+    );
+
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: 'Report status' }),
+      'REUNITED',
+    );
+
+    await waitFor(() => {
+      expect(requests).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          type: 'LOST',
+          status: 'REUNITED',
+          page: '1',
+        }),
+      );
+    });
+
+    const nextPage = screen.getByRole('button', { name: 'Next page' });
+
+    await waitFor(() => expect(nextPage).toBeEnabled());
+    await user.click(nextPage);
+
+    await waitFor(() => {
+      expect(requests).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          type: 'LOST',
+          status: 'REUNITED',
+          page: '2',
+        }),
+      );
+    });
   });
 });

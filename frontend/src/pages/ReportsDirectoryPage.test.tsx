@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { MemoryRouter, useNavigate } from 'react-router';
+import { MemoryRouter, useLocation, useNavigate } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppRoutes } from '../AppRoutes';
 import { QueryProvider } from '../app/QueryProvider';
@@ -281,6 +281,58 @@ describe('Searching and filtering a directory', () => {
     expect(await screen.findByText('3 lost pets')).toBeInTheDocument();
   });
 
+  it.each([
+    '/lost-pets?type=FOUND',
+    '/lost-pets?status=REUNITED',
+    '/lost-pets?type=LOST&status=ACTIVE',
+  ])('ignores unsupported directory filters in %s', async (path) => {
+    renderApp(path);
+
+    await vi.waitFor(() => {
+      expect(requests.length).toBeGreaterThan(0);
+    });
+
+    expect(requests[0].get('type')).toBe('LOST');
+    expect(requests[0].get('status')).toBe('ACTIVE');
+    expect(await screen.findByText('3 lost pets')).toBeInTheDocument();
+    expect(screen.queryByText('Active filters:')).not.toBeInTheDocument();
+  });
+
+  it('preserves supported filters while ignoring unsupported ones', async () => {
+    renderApp('/lost-pets?type=FOUND&status=REUNITED&petType=DOG');
+
+    expect(
+      await screen.findByText('2 lost pets match your filters'),
+    ).toBeInTheDocument();
+
+    expect(requests[0].get('type')).toBe('LOST');
+    expect(requests[0].get('status')).toBe('ACTIVE');
+    expect(requests[0].get('petType')).toBe('DOG');
+    expect(
+      screen.getByRole('button', { name: 'Remove filter: Dogs' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Remove filter: Found' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Remove filter: Reunited' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('shows the normal empty state when only unsupported filters are present', async () => {
+    renderApp('/found-pets?type=LOST&status=REUNITED');
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'No found pets reported right now',
+      }),
+    ).toBeInTheDocument();
+
+    expect(requests[0].get('type')).toBe('FOUND');
+    expect(requests[0].get('status')).toBe('ACTIVE');
+    expect(screen.queryByText('Active filters:')).not.toBeInTheDocument();
+  });
+
   it('ignores filter values it does not know in a shared link', async () => {
     renderApp('/lost-pets?size=HUGE&petType=dragon');
 
@@ -326,6 +378,11 @@ function BrowserBack() {
   );
 }
 
+function CurrentSearch() {
+  const { search } = useLocation();
+  return <span data-testid="current-search">{search}</span>;
+}
+
 const renderWithBack = (path: string) => {
   const user = userEvent.setup();
   render(
@@ -334,6 +391,7 @@ const renderWithBack = (path: string) => {
         <MemoryRouter initialEntries={[path]}>
           <AppRoutes />
           <BrowserBack />
+          <CurrentSearch />
         </MemoryRouter>
       </QueryProvider>
     </AuthProvider>,
@@ -466,6 +524,59 @@ describe('Moving between pages', () => {
     expect(requests.at(-1)?.get('page')).toBeNull();
   });
 
+  it('removes unsupported URL filters when changing a supported filter', async () => {
+    const { user } = renderWithBack(
+      '/lost-pets?type=FOUND&status=REUNITED&search=pet&page=2',
+    );
+
+    await screen.findByText(
+      'Showing 7–12 of 45 lost pets matching your filters',
+    );
+
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: 'Pet type' }),
+      'Dogs',
+    );
+
+    await screen.findByText(
+      'Showing 1–6 of 45 lost pets matching your filters',
+    );
+
+    const params = new URLSearchParams(
+      screen.getByTestId('current-search').textContent ?? '',
+    );
+
+    expect(Object.fromEntries(params)).toEqual({
+      search: 'pet',
+      petType: 'DOG',
+    });
+  });
+
+  it('removes unsupported URL filters when changing pages', async () => {
+    const { user } = renderWithBack(
+      '/lost-pets?type=FOUND&status=REUNITED&search=pet',
+    );
+
+    await screen.findByText(
+      'Showing 1–6 of 45 lost pets matching your filters',
+    );
+
+    await user.click(pageButton('Next page'));
+
+    await screen.findByText(
+      'Showing 7–12 of 45 lost pets matching your filters',
+    );
+
+    const params = new URLSearchParams(
+      screen.getByTestId('current-search').textContent ?? '',
+    );
+
+    expect(Object.fromEntries(params)).toEqual({
+      search: 'pet',
+      page: '2',
+    });
+  });
+
   it('starts again from page 1 when switching between Lost and Found', async () => {
     const { user } = renderApp('/lost-pets?page=2');
     await screen.findByText('Showing 7–12 of 45 lost pets');
@@ -568,52 +679,63 @@ describe('Reunited pets directory', () => {
     );
   });
 
-  it('requests reunited reports and shows only reunited pets', async () => {
-    const requests: URLSearchParams[] = [];
+  it.each([
+    '/reunited-pets',
+    '/reunited-pets?status=ACTIVE',
+    '/reunited-pets?type=LOST',
+    '/reunited-pets?type=FOUND&status=ACTIVE',
+  ])(
+    'requests reunited reports and shows only reunited pets for %s',
+    async (path) => {
+      const requests: URLSearchParams[] = [];
 
-    server.use(
-      http.get(`${API}/api/reports`, ({ request }) => {
-        requests.push(new URL(request.url).searchParams);
+      server.use(
+        http.get(`${API}/api/reports`, ({ request }) => {
+          requests.push(new URL(request.url).searchParams);
 
-        return pagedReportList(
-          queryReports(
-            [
-              ...testReports,
-              {
-                ...testReports[0],
-                petReportId: 242,
-                petName: 'Mary Lu',
-                status: 'REUNITED',
-              },
-            ],
+          return pagedReportList(
+            queryReports(
+              [
+                ...testReports,
+                {
+                  ...testReports[0],
+                  petReportId: 242,
+                  petName: 'Mary Lu',
+                  status: 'REUNITED',
+                },
+              ],
+              request,
+            ),
             request,
-          ),
-          request,
-        );
-      }),
-    );
+          );
+        }),
+      );
 
-    renderApp('/reunited-pets');
+      renderApp(path);
 
-    expect(
-      await screen.findByRole('heading', { name: 'Mary Lu' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('heading', { name: 'Reunited Pets Directory' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole('heading', { name: 'Found cat' }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('heading', { name: 'Bisquit' }),
-    ).not.toBeInTheDocument();
-    expect(requests[0].get('status')).toBe('REUNITED');
-    expect(requests[0].get('type')).toBeNull();
-    expect(screen.getByRole('link', { name: 'Mary Lu' })).toHaveAttribute(
-      'href',
-      '/pets/242',
-    );
-  });
+      expect(
+        await screen.findByRole('heading', { name: 'Mary Lu' }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', { name: 'Reunited Pets Directory' }),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole('heading', { name: 'Found cat' }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('heading', { name: 'Biscuit' }),
+      ).not.toBeInTheDocument();
+      expect(requests[0].get('status')).toBe('REUNITED');
+      expect(requests[0].get('type')).toBeNull();
+      expect(screen.getByText('1 reunited pet')).toBeInTheDocument();
+      expect(screen.queryByText('Active filters:')).not.toBeInTheDocument();
+
+      expect(screen.getByRole('link', { name: 'Mary Lu' })).toHaveAttribute(
+        'href',
+        '/pets/242',
+      );
+    },
+  );
 
   it('opens the reunited directory from the main navigation', async () => {
     const { user } = renderApp('/lost-pets');
