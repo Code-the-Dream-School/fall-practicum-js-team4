@@ -1,4 +1,10 @@
-export const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8080';
+// Backend origin. Locally, VITE_API_URL points at the backend (default
+// localhost:8080). In production it's left unset: requests go to /api on the
+// site's own domain, and Vercel forwards them to the backend (vercel.json), so
+// the auth cookie stays first-party.
+export const API_URL =
+  import.meta.env.VITE_API_URL ??
+  (import.meta.env.PROD ? '' : 'http://localhost:8080');
 
 export interface FieldError {
   field: string;
