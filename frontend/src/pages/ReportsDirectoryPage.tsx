@@ -165,6 +165,13 @@ export function ReportsDirectoryPage({
                   totalPages={data.totalPages}
                   onPageChange={goToPage}
                   disabled={query.isPlaceholderData}
+                  tone={
+                    isReunited
+                      ? 'reunited'
+                      : reportType === 'FOUND'
+                        ? 'found'
+                        : 'lost'
+                  }
                 />
               </>
             )}
