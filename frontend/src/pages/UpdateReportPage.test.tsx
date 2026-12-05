@@ -53,6 +53,13 @@ describe('UpdateReportPage', () => {
     expect(
       await screen.findByRole('heading', { name: 'Update Pet Report' }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: /Back to report/i }),
+    ).toHaveAttribute('href', PATHS.petDetails('100'));
+    expect(screen.getByRole('link', { name: 'Cancel' })).toHaveAttribute(
+      'href',
+      PATHS.petDetails('100'),
+    );
     expect(screen.getByText('Report ID: 100')).toBeInTheDocument();
     expect(screen.getByLabelText('Pet Name (optional)')).toHaveValue('Gera');
     expect(screen.getByLabelText('Breed (optional)')).toHaveValue('Sphynx');

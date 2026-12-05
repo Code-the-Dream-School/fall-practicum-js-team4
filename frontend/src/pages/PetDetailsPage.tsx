@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../context/useAuth';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { PATHS } from '../app/paths';
+import { Icon } from '../components/Icon';
 import {
   formatEventDate,
   reportTitle,
@@ -24,6 +25,13 @@ function ReportContent({
 }) {
   const isLost = report.reportType === 'LOST';
   const isReunited = report.status === 'REUNITED';
+  const statusTone = isReunited
+    ? 'reunited'
+    : report.status === 'CLOSED'
+      ? 'closed'
+      : isLost
+        ? 'lost'
+        : 'found';
 
   const routeLocation = useLocation();
   const navigate = useNavigate();
@@ -79,27 +87,37 @@ function ReportContent({
       </Link>
 
       <header className="pet-details__header">
-        <div>
-          <p className="pet-details__eyebrow">
-            {isLost ? 'Lost Pet Report' : 'Found Pet Report'}
-          </p>
+        <div className="pet-details__title-group">
+          <div className="pet-details__eyebrow-row">
+            <p className="pet-details__eyebrow">
+              {isLost ? 'Lost Pet Report' : 'Found Pet Report'}
+            </p>
+            <span className="pet-details__id">ID: #{report.petReportId}</span>
+          </div>
           <h1>{petName}</h1>
         </div>
 
-        <span className="pet-details__status" data-status={report.status}>
-          {report.status === 'ACTIVE' && 'Active'}
-          {report.status === 'REUNITED' && 'Reunited'}
-          {report.status === 'CLOSED' && 'Closed'}
-        </span>
-
-        {isOwner && (
-          <Link
-            to={PATHS.editReport(String(report.petReportId))}
-            className="pet-details__edit"
+        <div className="pet-details__header-actions">
+          <span
+            className="pet-details__status"
+            data-status={report.status}
+            data-tone={statusTone}
           >
-            Edit report
-          </Link>
-        )}
+            {report.status === 'ACTIVE' && 'Active'}
+            {report.status === 'REUNITED' && 'Reunited'}
+            {report.status === 'CLOSED' && 'Closed'}
+          </span>
+
+          {isOwner && (
+            <Link
+              to={PATHS.editReport(String(report.petReportId))}
+              className="pet-details__edit"
+            >
+              <Icon name="edit" />
+              Edit report
+            </Link>
+          )}
+        </div>
       </header>
 
       <div className="pet-details__layout">
@@ -108,7 +126,8 @@ function ReportContent({
 
           {report.photos.length === 0 ? (
             <div className="pet-details__photo-placeholder">
-              no photos available
+              <Icon name="pets" />
+              <span>No photos available</span>
             </div>
           ) : (
             <div className="pet-details__photos">
@@ -149,7 +168,7 @@ function ReportContent({
               <dd>{GENDER[report.gender] ?? 'Unknown'}</dd>
             </div>
             <div>
-              <dt>Date Lost/Found</dt>
+              <dt>{isLost ? 'Date Lost' : 'Date Found'}</dt>
               <dd>{formatEventDate(report.eventDate)}</dd>
             </div>
             <div className="pet-details__full-width">

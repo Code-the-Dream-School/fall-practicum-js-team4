@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { textStyles } from '../styles/theme';
 import { getReportById, updateReport } from '../services/reportApi';
 import type { PetReport, UpdateReportInput } from '../types/reports';
@@ -166,9 +166,17 @@ export function UpdateReportPage() {
 
   return (
     <div className="report-pet-page">
-      <div className="report-pet-page__card">
+      <div
+        className="report-pet-page__card"
+        data-report-type={report.reportType}
+      >
+        <div className="update-report__top">
+          <Link to={PATHS.petDetails(id)} className="update-report__back">
+            ← Back to report
+          </Link>
+          <p className="update-report__id">Report ID: {report.petReportId}</p>
+        </div>
         <h1 style={textStyles.pageTitle}>Update Pet Report</h1>
-        <p>Report ID: {report.petReportId}</p>
         {report.photos && report.photos.length > 0 && (
           <section aria-label="Existing photos">
             <div className="existing-photos">
@@ -218,6 +226,9 @@ export function UpdateReportPage() {
           submitLabel="Save Changes"
           showPhotoUpload={true}
         />
+        <Link to={PATHS.petDetails(id)} className="update-report__cancel">
+          Cancel
+        </Link>
         {error && <p role="alert">{error}</p>}
       </div>
     </div>

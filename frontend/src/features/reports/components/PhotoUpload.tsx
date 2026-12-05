@@ -207,8 +207,8 @@ export function PhotoUpload({
     >
       <div className="photo-upload__header">
         <span id="photo-upload-section-label" className="photo-upload__eyebrow">
-          <Icon name="center_focus_strong" />
-          02 // VISUAL IDENTITY TELEMETRY
+          <Icon name="photo_camera" />
+          4. Photos
         </span>
         <span
           className={

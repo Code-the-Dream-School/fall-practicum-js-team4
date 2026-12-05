@@ -212,12 +212,17 @@ export function GoogleAuthFlow({
       ) : (
         !busy &&
         !disabled && (
-          <GoogleSignInButton
-            onCredential={handleCredential}
-            onError={() =>
-              setError('Unable to sign in with Google. Please try again.')
-            }
-          />
+          <>
+            <div className="google-auth__divider" aria-hidden="true">
+              <span>or</span>
+            </div>
+            <GoogleSignInButton
+              onCredential={handleCredential}
+              onError={() =>
+                setError('Unable to sign in with Google. Please try again.')
+              }
+            />
+          </>
         )
       )}
 
