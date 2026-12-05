@@ -268,7 +268,7 @@ describe('GoogleAuthFlow', () => {
     const { user } = renderApp('/login');
 
     const rememberMe = await screen.findByRole('checkbox', {
-      name: /remember this terminal/i,
+      name: /remember me/i,
     });
 
     await user.click(rememberMe);
@@ -304,7 +304,7 @@ describe('GoogleAuthFlow', () => {
     ).toBeEnabled();
 
     expect(
-      screen.getByRole('checkbox', { name: /remember this terminal/i }),
+      screen.getByRole('checkbox', { name: /remember me/i }),
     ).not.toBeChecked();
   });
 
@@ -389,7 +389,7 @@ describe('GoogleAuthFlow', () => {
 
     await user.click(
       await screen.findByRole('checkbox', {
-        name: /remember this terminal/i,
+        name: /remember me/i,
       }),
     );
 
