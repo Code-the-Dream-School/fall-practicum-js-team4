@@ -42,7 +42,6 @@ export function ReportCard({ report }: { report: PublicReport }) {
           <span className="report-card__badge-dot" aria-hidden="true" />
           {badgeLabel}
         </span>
-        <span className="report-card__id">ID: #{report.petReportId}</span>
       </div>
 
       <div className="report-card__body">
