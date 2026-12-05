@@ -1,6 +1,6 @@
 .report-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   margin: 0;
   padding: 0;
@@ -29,6 +29,7 @@
   flex-direction: column;
   height: 100%;
   padding: 14px;
+  min-width: 0;
   border: 1px solid var(--border-soft);
   border-radius: 16px;
   background-color: color-mix(
@@ -55,6 +56,10 @@
   background-color: var(--color-surface-low);
   box-shadow: 0 12px 36px color-mix(in srgb, var(--accent) 20%, transparent);
   transform: translateY(-4px);
+}
+
+.report-card:hover {
+  z-index: 10;
 }
 .report-card:has(.report-card__link:focus-visible) {
   outline: 2px solid var(--accent);
@@ -116,9 +121,7 @@
   padding: 2px 8px;
   border-radius: 999px;
   background-color: color-mix(in srgb, var(--accent) 90%, transparent);
-  box-shadow:
-    0 0 6px var(--status-color),
-    0 0 14px color-mix(in srgb, var(--status-color) 60%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 60%, transparent);
   color: var(--on-accent);
   font-size: 12px;
   font-weight: 700;
@@ -294,8 +297,8 @@
   color: var(--color-on-secondary);
 }
 .report-card__sighting:disabled {
-  cursor: not-allowed;
   opacity: 1;
+  cursor: default;
 }
 
 .report-card__sighting-wrapper {
@@ -303,7 +306,7 @@
   z-index: 3;
   display: flex;
   min-width: 0;
-  cursor: not-allowed;
+  cursor: default;
 }
 
 .report-card__sighting-wrapper > .report-card__sighting {
@@ -340,6 +343,37 @@
 
 .report-card--reunited:hover .report-card__link {
   color: var(--color-success);
+}
+
+.report-card__tooltip {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  bottom: auto;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background-color: var(--color-surface-high);
+  color: var(--color-on-surface);
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+
+.report-card__tooltip .material-symbols-outlined {
+  font-size: 14px;
+}
+
+.report-card__sighting-wrapper:hover .report-card__tooltip {
+  opacity: 1;
+  visibility: visible;
 }
 
 .reports-empty {

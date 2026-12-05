@@ -12,7 +12,7 @@
   border: none;
   border-radius: 8px;
   background-color: var(--color-primary);
-  box-shadow: 0 0 16px color-mix(in srgb, var(--color-primary) 35%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--color-primary) 35%, transparent);
   color: var(--color-on-primary);
   font-family: inherit;
   font-size: 14px;
@@ -23,7 +23,7 @@
 
 .create-report-menu__trigger:hover,
 .create-report-menu__trigger[aria-expanded='true'] {
-  box-shadow: 0 0 24px color-mix(in srgb, var(--color-primary) 55%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--color-primary) 60%, transparent);
 }
 
 .create-report-menu__trigger:focus-visible {
@@ -97,7 +97,6 @@
   height: 56px;
   padding: 0;
   border-radius: 50%;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
 }
 
 .create-report-menu--fab .create-report-menu__list {
