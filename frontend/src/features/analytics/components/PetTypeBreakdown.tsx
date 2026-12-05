@@ -6,12 +6,27 @@ interface PetTypeBreakdownProps {
   byPetType: Record<PetType, StatusCounts>;
 }
 
-const PET_LABELS: Record<PetType, { label: string; icon: string }> = {
+const PET_LABELS: Record<PetType, { label: string; icon?: string }> = {
   DOG: { label: 'Dogs', icon: 'pets' },
-  CAT: { label: 'Cats', icon: 'cruelty_free' },
+  CAT: { label: 'Cats' },
   BIRD: { label: 'Birds', icon: 'flutter_dash' },
   OTHER: { label: 'Other Animals', icon: 'category' },
 };
+
+function CatIcon() {
+  return (
+    <svg
+      className="pet-type-svg-icon"
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <path d="M5 4l3.5 2.5A7.4 7.4 0 0 1 12 5.7c1.3 0 2.5.3 3.5.8L19 4l.8 5.2A7 7 0 0 1 20 11c0 4.4-3.6 8-8 8s-8-3.6-8-8c0-.6.1-1.2.2-1.8L5 4zm4 7.5a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5zm6 0a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5zm-4.2 4.1c.4.4.8.6 1.2.6s.8-.2 1.2-.6l-.7-.7-.5.4-.5-.4-.7.7z" />
+    </svg>
+  );
+}
 
 export function PetTypeBreakdown({ byPetType }: PetTypeBreakdownProps) {
   const petTypes = Object.keys(byPetType) as PetType[];
@@ -35,13 +50,13 @@ export function PetTypeBreakdown({ byPetType }: PetTypeBreakdownProps) {
           return (
             <div key={type} className="pet-type-card" data-testid={`pet-type-${type.toLowerCase()}`}>
               <div className="pet-type-title">
-                <Icon name={info.icon} />
+                {type === 'CAT' ? <CatIcon /> : <Icon name={info.icon ?? 'pets'} />}
                 <span>{info.label}</span>
               </div>
               <div className="pet-type-counts">
                 <span>Total: <strong>{total}</strong></span>
                 <span>Lost: {stats.activeLost} | Found: {stats.activeFound}</span>
-                <span style={{ color: '#10b981' }}>Reunited: {stats.reunited}</span>
+                <span className="pet-type-reunited">Reunited: {stats.reunited}</span>
               </div>
             </div>
           );
