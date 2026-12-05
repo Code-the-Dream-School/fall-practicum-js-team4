@@ -106,15 +106,18 @@ export function ReportCard({ report }: { report: PublicReport }) {
             View report
           </Link>
           {report.status === 'ACTIVE' && (
-            <button
-              type="button"
-              className="report-card__sighting"
-              disabled
-              title="Coming soon"
-            >
-              Report Sighting
-              <span className="visually-hidden"> (coming soon)</span>
-            </button>
+            <span className="report-card__sighting-wrapper" title="Coming soon">
+              <button
+                type="button"
+                className="report-card__sighting"
+                disabled
+                title="Coming soon"
+              >
+                {report.reportType === 'FOUND'
+                  ? "I'm the Owner"
+                  : 'Report Sighting'}
+              </button>
+            </span>
           )}
         </div>
       </div>

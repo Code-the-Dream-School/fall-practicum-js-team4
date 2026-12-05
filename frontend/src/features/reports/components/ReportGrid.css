@@ -295,7 +295,20 @@
 }
 .report-card__sighting:disabled {
   cursor: not-allowed;
-  opacity: 0.6;
+  opacity: 1;
+}
+
+.report-card__sighting-wrapper {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  min-width: 0;
+  cursor: not-allowed;
+}
+
+.report-card__sighting-wrapper > .report-card__sighting {
+  width: 100%;
+  pointer-events: none;
 }
 
 .report-card__heading .report-card__title {
