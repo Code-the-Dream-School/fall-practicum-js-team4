@@ -33,7 +33,7 @@ export function BottomNav() {
           height: layout.bottomNavHeight,
           display: 'flex',
           alignItems: 'center',
-          backgroundColor: colors.surface,
+          backgroundColor: colors.bg,
           borderTop: `1px solid ${colors.border}`,
         }}
       >
