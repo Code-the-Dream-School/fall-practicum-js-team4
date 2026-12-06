@@ -54,7 +54,7 @@
 .report-card:focus-within {
   border-color: color-mix(in srgb, var(--accent) 50%, transparent);
   background-color: var(--color-surface-low);
-  box-shadow: 0 12px 36px color-mix(in srgb, var(--accent) 20%, transparent);
+  box-shadow: 0 12px 36px color-mix(in srgb, var(--accent) 25%, transparent);
   transform: translateY(-4px);
 }
 
@@ -121,7 +121,7 @@
   padding: 2px 8px;
   border-radius: 999px;
   background-color: color-mix(in srgb, var(--accent) 90%, transparent);
-  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 60%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 30%, transparent);
   color: var(--on-accent);
   font-size: 12px;
   font-weight: 700;
@@ -297,6 +297,13 @@
   color: var(--color-on-secondary);
 }
 .report-card__sighting:disabled {
+  background-color: color-mix(
+    in srgb,
+    var(--color-secondary) 10%,
+    var(--color-surface-lowest)
+  );
+  color: var(--color-secondary-text);
+  box-shadow: none;
   opacity: 1;
   cursor: default;
 }

@@ -91,7 +91,7 @@
 .pagination__button--active {
   background-color: var(--pagination-accent);
   box-shadow: 0 0 12px
-    color-mix(in srgb, var(--pagination-accent) 60%, transparent);
+    color-mix(in srgb, var(--pagination-accent) 25%, transparent);
   color: var(--pagination-on-accent);
   font-weight: 700;
   cursor: default;

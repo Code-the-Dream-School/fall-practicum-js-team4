@@ -13,6 +13,7 @@
   border-radius: 8px;
   background-color: var(--color-primary);
   box-shadow: 0 0 12px color-mix(in srgb, var(--color-primary) 35%, transparent);
+  transition: box-shadow 200ms;
   color: var(--color-on-primary);
   font-family: inherit;
   font-size: 14px;
@@ -23,7 +24,7 @@
 
 .create-report-menu__trigger:hover,
 .create-report-menu__trigger[aria-expanded='true'] {
-  box-shadow: 0 0 12px color-mix(in srgb, var(--color-primary) 60%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--color-primary) 45%, transparent);
 }
 
 .create-report-menu__trigger:focus-visible {
@@ -112,4 +113,11 @@
 
 .create-report-menu--fab .create-report-menu__list {
   bottom: calc(100% + 8px);
+}
+
+/* disable transitions if user prefers reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .create-report-menu__trigger {
+    transition: none;
+  }
 }

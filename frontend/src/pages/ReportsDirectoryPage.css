@@ -58,7 +58,7 @@
 
 .directory-cta:hover,
 .directory-cta:focus-visible {
-  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 60%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 45%, transparent);
   transform: scale(1.02);
 }
 
