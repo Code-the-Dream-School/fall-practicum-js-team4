@@ -78,8 +78,21 @@ export function ReportsDirectoryPage({
         tone: 'lost' as const,
       }
     : CONTENT[reportType ?? 'LOST'];
-  const { filters, page, updateFilters, clearFilters, setPage } =
-    useReportFilters();
+  const {
+    filters: urlFilters,
+    page,
+    updateFilters,
+    clearFilters,
+    setPage,
+  } = useReportFilters({ excludeTypeAndStatus: true });
+
+  // Ignore URL type and status filters because the hook is shared with Home
+  const filters = {
+    ...urlFilters,
+    type: undefined,
+    status: undefined,
+  };
+
   const query = useReports({
     ...filters,
     type: reportType,

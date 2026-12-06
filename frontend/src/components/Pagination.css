@@ -116,3 +116,9 @@
   font-size: 14px;
   user-select: none;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .pagination__button {
+    transition: none;
+  }
+}

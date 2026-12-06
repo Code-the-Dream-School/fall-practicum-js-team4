@@ -82,11 +82,20 @@
 .photo-upload__dropzone:hover:not(.photo-upload__dropzone--disabled),
 .photo-upload__dropzone:focus-visible:not(.photo-upload__dropzone--disabled) {
   outline: none;
-  border-color: rgb(255 90 54 / 0.55);
+  border-color: color-mix(
+    in srgb,
+    var(--report-accent, var(--color-primary)) 55%,
+    transparent
+  );
   background: rgb(25 28 34 / 0.75);
   box-shadow:
     inset 0 2px 12px rgb(0 0 0 / 0.45),
-    0 0 24px rgb(255 90 54 / 0.18);
+    0 0 24px
+      color-mix(
+        in srgb,
+        var(--report-accent, var(--color-primary)) 18%,
+        transparent
+      );
 }
 
 .photo-upload__dropzone--dragging {
@@ -109,13 +118,18 @@
   height: 4rem;
   margin-bottom: 0.75rem;
   border-radius: 1rem;
-  background: linear-gradient(
-    45deg,
-    rgb(255 90 54 / 0.2),
-    rgb(0 210 255 / 0.2)
+  background: color-mix(
+    in srgb,
+    var(--report-accent, var(--color-primary)) 16%,
+    transparent
   );
-  color: var(--color-primary);
-  box-shadow: 0 0 20px rgb(255 90 54 / 0.22);
+  color: var(--report-accent, var(--color-primary));
+  box-shadow: 0 0 18px
+    color-mix(
+      in srgb,
+      var(--report-accent, var(--color-primary)) 22%,
+      transparent
+    );
   transition: transform 0.2s ease;
 }
 
@@ -138,7 +152,7 @@
 }
 
 .photo-upload__browse {
-  color: var(--color-primary);
+  color: var(--report-accent, var(--color-primary));
   text-decoration: none;
 }
 

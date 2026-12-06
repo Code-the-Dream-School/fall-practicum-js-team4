@@ -31,14 +31,14 @@ export function RecentActivityCard({ last30Days }: RecentActivityCardProps) {
         </div>
 
         <div className="recent-metric-item">
-          <div className="recent-metric-value" style={{ color: '#10b981' }} data-testid="recent-reunited">
+          <div className="recent-metric-value recent-metric-value--reunited" data-testid="recent-reunited">
             {last30Days.reunited.toLocaleString()}
           </div>
           <div className="recent-metric-label">Reunited</div>
         </div>
 
         <div className="recent-metric-item">
-          <div className="recent-metric-value" style={{ color: '#94a3b8' }} data-testid="recent-closed">
+          <div className="recent-metric-value recent-metric-value--closed" data-testid="recent-closed">
             {last30Days.closed.toLocaleString()}
           </div>
           <div className="recent-metric-label">Closed</div>

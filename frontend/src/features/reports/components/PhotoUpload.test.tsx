@@ -14,9 +14,7 @@ describe('PhotoUpload', () => {
   it('renders telemetry header, upload dropzone, format badges, and photo count', () => {
     render(<PhotoUpload photos={[]} onChange={vi.fn()} />);
 
-    expect(
-      screen.getByText(/02 \/\/ VISUAL IDENTITY TELEMETRY/i),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/4\. Photos/i)).toBeInTheDocument();
     expect(screen.getByText(/0 \/ 5 photos/i)).toBeInTheDocument();
     expect(
       screen.getByRole('button', {
