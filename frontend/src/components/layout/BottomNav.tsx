@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { NavLink } from 'react-router';
+import { NavLink, useLocation } from 'react-router';
 import { Icon } from '../Icon';
 import { PATHS } from '../../app/paths';
 import { colors, layout } from '../../styles/theme';
@@ -18,9 +18,12 @@ const tabStyle = ({ isActive }: { isActive: boolean }): CSSProperties => ({
 });
 
 export function BottomNav() {
+  const { pathname } = useLocation();
+  const isReportPage = pathname === '/report-pet';
+
   return (
     <>
-      <CreateReportMenu variant="fab" />
+      {!isReportPage && <CreateReportMenu variant="fab" />}
 
       <nav
         aria-label="Mobile navigation"
