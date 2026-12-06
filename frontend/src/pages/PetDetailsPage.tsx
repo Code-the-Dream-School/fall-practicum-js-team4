@@ -14,7 +14,6 @@ import {
 import { getReportDetailsForViewer } from '../services/reportApi';
 import type { PublicReport } from '../types/reports';
 import './PetDetailsPage.css';
-import { buttonStyles } from '../styles/theme';
 
 function ReportContent({
   report,
