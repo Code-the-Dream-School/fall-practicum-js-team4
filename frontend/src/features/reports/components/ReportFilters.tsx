@@ -13,6 +13,7 @@ import {
   activeFilterChips,
 } from '../filters';
 import './ReportFilters.css';
+import { useMediaQuery } from '../../../hooks/useMediaQuery';
 
 // Wait this long after the last keystroke before searching
 export const SEARCH_DELAY_MS = 300;
@@ -228,6 +229,8 @@ export function ReportFilters({
 
   const chips = activeFilterChips(filters);
 
+  const isMobile = useMediaQuery('(max-width: 640px)');
+
   return (
     <div className="report-filters">
       <div className="report-filters__panel">
@@ -247,7 +250,11 @@ export function ReportFilters({
             value={text}
             onChange={(event) => setText(event.target.value)}
             maxLength={SEARCH_MAX_LENGTH}
-            placeholder="Search by type, name, breed, color or city…"
+            placeholder={
+              isMobile
+                ? 'Search pets...'
+                : 'Search by type, name, breed, color or city...'
+            }
             autoComplete="off"
           />
         </form>
