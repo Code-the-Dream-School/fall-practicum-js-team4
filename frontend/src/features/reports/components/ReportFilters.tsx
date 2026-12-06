@@ -242,6 +242,7 @@ export function ReportFilters({
           <Icon name="search" />
           <input
             id="report-search"
+            name="search"
             type="search"
             value={text}
             onChange={(event) => setText(event.target.value)}
