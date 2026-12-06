@@ -59,7 +59,7 @@ export function HomePage() {
             to={PATHS.reportLost}
             className="directory-cta directory-cta--lost"
           >
-            <Icon name="warning" />
+            <Icon name="add_alert" />
             Report a Lost Pet
           </Link>
 
@@ -67,7 +67,7 @@ export function HomePage() {
             to={PATHS.reportFound}
             className="directory-cta directory-cta--found"
           >
-            <Icon name="search" />
+            <Icon name="radar" />
             Report a Found Pet
           </Link>
         </div>
