@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router';
+import { useState } from 'react';
 import { PATHS } from '../../../app/paths';
 import { Icon } from '../../../components/Icon';
 import type { PublicReport } from '../../../types/reports';
@@ -12,6 +13,7 @@ import {
 } from '../format';
 
 export function ReportCard({ report }: { report: PublicReport }) {
+  const [imageError, setImageError] = useState(false);
   const { pathname, search } = useLocation();
   const fromDirectory = `${pathname}${search}`;
 
@@ -29,9 +31,14 @@ export function ReportCard({ report }: { report: PublicReport }) {
   return (
     <li className={`report-card report-card--${tone}`}>
       <div className="report-card__media">
-        {photo ? (
+        {photo && !imageError ? (
           // The title below already names the pet, so the photo is decorative
-          <img src={photo.imageUrl} alt="" loading="lazy" />
+          <img
+            src={photo.imageUrl}
+            alt=""
+            loading="lazy"
+            onError={() => setImageError(true)}
+          />
         ) : (
           <div className="report-card__no-photo">
             <Icon name="pets" />
