@@ -99,14 +99,14 @@
    the menu opens above it */
 .create-report-menu--fab {
   position: fixed;
-  right: 16px;
-  bottom: calc(64px + 16px);
+  right: 12px;
+  bottom: 76px;
   z-index: 60;
 }
 
 .create-report-menu--fab .create-report-menu__trigger {
-  width: 56px;
-  height: 56px;
+  width: 48px;
+  height: 48px;
   padding: 0;
   border-radius: 50%;
 }

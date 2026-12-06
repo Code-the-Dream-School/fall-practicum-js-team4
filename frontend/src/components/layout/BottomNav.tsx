@@ -19,11 +19,12 @@ const tabStyle = ({ isActive }: { isActive: boolean }): CSSProperties => ({
 
 export function BottomNav() {
   const { pathname } = useLocation();
-  const isReportPage = pathname === '/report-pet';
+  const hideFab =
+    pathname === PATHS.reportPet || /^\/pets\/[^/]+\/edit\/?$/.test(pathname);
 
   return (
     <>
-      {!isReportPage && <CreateReportMenu variant="fab" />}
+      {!hideFab && <CreateReportMenu variant="fab" />}
 
       <nav
         aria-label="Mobile navigation"
