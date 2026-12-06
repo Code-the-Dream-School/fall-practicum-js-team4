@@ -355,8 +355,8 @@
   align-items: center;
   gap: 6px;
   padding: 8px 12px;
-  background-color: var(--color-surface-high);
-  color: var(--color-on-surface);
+  background-color: transparent;
+  color: var(--color-primary-text);
   border-radius: 8px;
   font-size: 12px;
   line-height: 16px;
