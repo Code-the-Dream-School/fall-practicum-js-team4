@@ -53,7 +53,6 @@
   border-radius: 6px;
   color: var(--color-on-surface);
   font-size: 14px;
-  font-weight: 600;
   text-decoration: none;
 }
 
@@ -73,6 +72,18 @@
     var(--color-on-surface) 10%,
     transparent
   );
+}
+
+.create-report-menu__item--lost:hover {
+  color: var(--color-primary-text);
+}
+
+.create-report-menu__item--found:hover {
+  color: var(--color-secondary-text);
+}
+
+.create-report-menu__list:hover .create-report-menu__item:not(:hover) {
+  background-color: transparent;
 }
 
 /* Navbar: the menu opens below the button */

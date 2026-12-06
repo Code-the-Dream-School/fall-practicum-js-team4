@@ -6,8 +6,8 @@ import { Icon } from '../../../components/Icon';
 import './CreateReportMenu.css';
 
 const ITEMS = [
-  { label: 'Lost pet', to: PATHS.reportLost, icon: 'add_alert', tone: 'lost' },
-  { label: 'Found pet', to: PATHS.reportFound, icon: 'radar', tone: 'found' },
+  { label: 'Lost Pet', to: PATHS.reportLost, icon: 'add_alert', tone: 'lost' },
+  { label: 'Found Pet', to: PATHS.reportFound, icon: 'radar', tone: 'found' },
 ] as const;
 
 interface CreateReportMenuProps {
