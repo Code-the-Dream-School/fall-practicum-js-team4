@@ -43,6 +43,8 @@ describe('PetDetailsPage', () => {
       await screen.findByRole('heading', { name: 'Biscuit' }),
     ).toBeInTheDocument();
 
+    expect(screen.getByText('ID: #1')).toBeInTheDocument();
+    expect(screen.getByText('Date Lost')).toBeInTheDocument();
     expect(screen.getByText('Beagle')).toBeInTheDocument();
     expect(screen.getByText('Tricolor')).toBeInTheDocument();
     expect(screen.getByText('Raleigh, NC 27601')).toBeInTheDocument();
@@ -84,6 +86,7 @@ describe('PetDetailsPage', () => {
 
     expect(screen.getByText('Active')).toBeInTheDocument();
     expect(screen.getByText('Active')).toHaveAttribute('data-status', 'ACTIVE');
+    expect(screen.getByText('Active')).toHaveAttribute('data-tone', 'lost');
     expect(requests).toEqual(['1']);
   });
 
@@ -162,6 +165,10 @@ describe('PetDetailsPage', () => {
       'data-status',
       'REUNITED',
     );
+    expect(screen.getByText('Reunited')).toHaveAttribute(
+      'data-tone',
+      'reunited',
+    );
     expect(screen.getByRole('link', { name: 'Edit report' })).toHaveAttribute(
       'href',
       PATHS.editReport('2'),
@@ -191,6 +198,7 @@ describe('PetDetailsPage', () => {
 
     expect(screen.getByText('Closed')).toBeInTheDocument();
     expect(screen.getByText('Closed')).toHaveAttribute('data-status', 'CLOSED');
+    expect(screen.getByText('Closed')).toHaveAttribute('data-tone', 'closed');
     expect(screen.queryByText('Active')).not.toBeInTheDocument();
 
     expect(screen.getByRole('link', { name: 'Edit report' })).toHaveAttribute(
@@ -311,7 +319,10 @@ describe('PetDetailsPage', () => {
       await screen.findByRole('heading', { name: 'Found cat' }),
     ).toBeInTheDocument();
 
-    expect(screen.getByText('no photos available')).toBeInTheDocument();
+    expect(screen.getByText('No photos available')).toBeInTheDocument();
+    expect(screen.getByText('Date Found')).toBeInTheDocument();
+    expect(screen.getByText('Active')).toHaveAttribute('data-tone', 'found');
+    expect(screen.getByText('ID: #2')).toBeInTheDocument();
     expect(screen.getAllByText('Not provided').length).toBeGreaterThan(0);
     expect(
       screen.getByRole('link', { name: /Back to Found Pets/ }),

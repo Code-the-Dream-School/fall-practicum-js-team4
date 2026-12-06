@@ -37,6 +37,9 @@ describe('ReportPetPage', () => {
     expect(
       screen.getByRole('heading', { name: 'Report a Pet: FOUND' }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: /Found Pet/i }),
+    ).toHaveAttribute('aria-current', 'page');
 
     expect(screen.getByLabelText('Pet Name (optional)')).toHaveValue('');
   });

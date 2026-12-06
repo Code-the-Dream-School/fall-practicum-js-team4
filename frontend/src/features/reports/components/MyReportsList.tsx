@@ -159,6 +159,7 @@ function MyReportCard({ report, onReunited, onClosed }: MyReportCardProps) {
             className="my-report-card__view"
             aria-label={`Edit report for ${title}`}
           >
+            <Icon name="edit" />
             Edit
           </Link>
         )}
@@ -189,11 +190,10 @@ export function MyReportsList() {
         <div className="my-reports-header__text">
           <div>
             <h2 id="my-reports-title" className="my-reports-header__title">
-              My Active &amp; Historical Incident Reports
+              My Reports
             </h2>
             <p className="my-reports-header__subtitle">
-              Live monitoring stream for community-dispatched animal recovery
-              nodes
+              Manage your active and past pet reports.
             </p>
           </div>
           {total !== undefined && (

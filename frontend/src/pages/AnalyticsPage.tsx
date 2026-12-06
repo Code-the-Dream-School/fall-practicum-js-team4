@@ -21,7 +21,7 @@ export function AnalyticsPage() {
           Live Community Analytics
         </p>
         <h1 style={textStyles.pageTitle}>Analytics Dashboard</h1>
-        <p style={textStyles.pageSubtitle}>
+        <p className="analytics-header__subtitle">
           Real-time metrics and reunion insights for reported pets in our community.
         </p>
       </header>

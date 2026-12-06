@@ -12,7 +12,27 @@
 }
 
 .register-page__card .google-auth {
-  margin-top: 1.5rem;
+  margin-top: 1.25rem;
+}
+
+.google-auth__divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  color: var(--color-on-surface-variant);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.google-auth__divider::before,
+.google-auth__divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background-color: color-mix(in srgb, var(--color-on-surface) 14%, transparent);
 }
 
 .google-auth p {

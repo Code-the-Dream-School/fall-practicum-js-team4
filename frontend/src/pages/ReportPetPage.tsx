@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { PATHS } from '../app/paths';
+import { Icon } from '../components/Icon';
 import {
   ReportForm,
   type ReportFormValues,
@@ -60,7 +61,37 @@ function CreateReportContent({ reportType }: CreateReportContentProps) {
 
   return (
     <div className="report-pet-page">
-      <section className="report-pet-page__card">
+      <section
+        className="report-pet-page__card"
+        data-report-type={reportType}
+      >
+        <div
+          className="report-type-toggle"
+          role="group"
+          aria-label="Report type"
+        >
+          <Link
+            to={PATHS.reportLost}
+            className={`report-type-toggle__btn report-type-toggle__btn--lost${
+              reportType === 'LOST' ? ' is-active' : ''
+            }`}
+            aria-current={reportType === 'LOST' ? 'page' : undefined}
+          >
+            <Icon name="add_alert" />
+            Lost Pet
+          </Link>
+          <Link
+            to={PATHS.reportFound}
+            className={`report-type-toggle__btn report-type-toggle__btn--found${
+              reportType === 'FOUND' ? ' is-active' : ''
+            }`}
+            aria-current={reportType === 'FOUND' ? 'page' : undefined}
+          >
+            <Icon name="radar" />
+            Found Pet
+          </Link>
+        </div>
+
         <h1 style={textStyles.pageTitle}>Report a Pet: {reportType}</h1>
         <ReportForm reportType={reportType} onSubmit={handleCreate} />
         {submissionError && <p role="alert">{submissionError}</p>}

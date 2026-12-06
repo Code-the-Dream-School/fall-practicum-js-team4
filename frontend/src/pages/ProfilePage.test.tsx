@@ -18,7 +18,7 @@ describe('ProfilePage', () => {
     expect(outline).toEqual([
       `H1 ${testUser.name}'s profile`,
       `H2 ${testUser.name}`,
-      'H2 My Active & Historical Incident Reports',
+      'H2 My Reports',
     ]);
   });
 

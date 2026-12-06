@@ -281,7 +281,7 @@ describe('LoginPage', () => {
 
       await fillForm(user);
       expect(
-        screen.getByRole('checkbox', { name: /remember this terminal/i }),
+        screen.getByRole('checkbox', { name: /remember me/i }),
       ).toBeChecked();
       await submit(user);
 
@@ -299,7 +299,7 @@ describe('LoginPage', () => {
 
       await fillForm(user);
       await user.click(
-        screen.getByRole('checkbox', { name: /remember this terminal/i }),
+        screen.getByRole('checkbox', { name: /remember me/i }),
       );
       await submit(user);
 

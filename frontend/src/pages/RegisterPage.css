@@ -3,21 +3,39 @@
   display: grid;
   place-items: center;
   min-height: calc(100vh - 64px);
-  padding: 3rem 1rem 5rem;
+  padding: 2.5rem 1rem 5.5rem;
   background:
     radial-gradient(circle at 50% 25%, rgb(0 210 255 / 0.08), transparent 55%),
-    radial-gradient(circle at 80% 85%, rgb(255 90 54 / 0.06), transparent 45%);
+    radial-gradient(circle at 75% 85%, rgb(255 90 54 / 0.07), transparent 45%);
 }
 
 .register-page__card {
   position: relative;
+  z-index: 1;
   width: 100%;
-  max-width: 42rem;
-  padding: 2.5rem;
-  border: 1px solid rgb(0 210 255 / 0.16);
+  max-width: 32rem;
+  padding: 2.25rem;
+  border: 1px solid rgb(0 210 255 / 0.14);
   border-radius: 1rem;
-  background: rgb(11 14 20 / 0.92);
-  box-shadow: 0 24px 64px -8px rgb(0 0 0 / 0.75);
+  background: rgb(11 14 20 / 0.9);
+  backdrop-filter: blur(32px);
+  box-shadow: 0 24px 64px -8px rgb(0 0 0 / 0.78);
+}
+
+.register-page__card::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  z-index: -1;
+  border-radius: 1.15rem;
+  background: linear-gradient(
+    to bottom,
+    rgb(0 210 255 / 0.16),
+    transparent,
+    rgb(255 90 54 / 0.14)
+  );
+  filter: blur(20px);
+  opacity: 0.45;
 }
 
 .register-page__header {
@@ -25,13 +43,18 @@
   flex-direction: column;
   align-items: center;
   gap: 0.75rem;
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
   text-align: center;
 }
 
 .register-page__eyebrow {
-  color: var(--color-secondary);
-  font-size: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 1rem;
+  border-radius: 999px;
+  background: rgb(39 42 49 / 0.8);
+  color: var(--color-secondary-text);
+  font-size: 0.625rem;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -114,17 +137,19 @@
 
 .register-page__card form input {
   width: 100%;
-  padding: 0.875rem 1rem;
-  border: 1px solid rgb(255 255 255 / 0.1);
+  padding: 0.75rem 1rem;
+  border: 1px solid rgb(255 255 255 / 0.08);
   border-radius: 0.75rem;
   background: var(--color-surface-low);
   color: var(--color-on-surface);
   font: inherit;
+  font-size: 0.875rem;
 }
 
 .register-page__card form input:focus {
   outline: none;
   border-color: var(--color-secondary);
+  background: var(--color-surface);
   box-shadow: 0 0 0 3px rgb(0 210 255 / 0.15);
 }
 
@@ -181,7 +206,7 @@
 }
 
 .register-page__card form .register-page__input input {
-  padding: 0.875rem 2.75rem;
+  padding: 0.75rem 2.75rem;
 }
 
 .register-page__toggle {
@@ -245,10 +270,10 @@
 
 .register-page__strength-fill--strong {
   width: 100%;
-  background: #4ade80;
+  background: var(--color-success);
   box-shadow:
-    0 0 8px 2px rgb(74 222 128 / 0.8),
-    0 0 20px 4px rgb(74 222 128 / 0.35);
+    0 0 8px 2px color-mix(in srgb, var(--color-success) 65%, transparent),
+    0 0 18px 4px color-mix(in srgb, var(--color-success) 25%, transparent);
 }
 
 .register-page__strength p {
@@ -265,6 +290,6 @@
 
 .register-page__card form p[role='status'] {
   margin: 0;
-  color: #4ade80;
+  color: var(--color-success);
   font-size: 0.8125rem;
 }

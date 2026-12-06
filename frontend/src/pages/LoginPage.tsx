@@ -136,7 +136,7 @@ export function LoginPage() {
         <header className="login__header">
           <span className="login__pill">
             <span className="login__dot" aria-hidden="true" />
-            Incident Relay Dispatch
+            Community Pet Alert Network
           </span>
           <div className="login__beacon" aria-hidden="true">
             <span className="login__beacon-ping" />
@@ -238,7 +238,7 @@ export function LoginPage() {
               <span className="login__checkbox" aria-hidden="true">
                 <Icon name="check" />
               </span>
-              <span>Remember this terminal</span>
+              <span>Remember me</span>
             </label>
 
             <button type="submit" className="login__submit" disabled={busy}>
