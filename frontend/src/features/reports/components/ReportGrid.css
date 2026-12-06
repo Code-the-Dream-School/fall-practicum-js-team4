@@ -147,6 +147,7 @@
   flex-direction: column;
   gap: 4px;
   padding-top: 10px;
+  min-width: 0;
 }
 
 .report-card__heading {
@@ -233,6 +234,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  min-width: 0;
 }
 .report-card__fact strong {
   color: var(--color-on-surface);
