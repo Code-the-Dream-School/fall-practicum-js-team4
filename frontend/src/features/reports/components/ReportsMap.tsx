@@ -3,7 +3,7 @@ import 'leaflet/dist/leaflet.css';
 import { useReportLocations } from '../hooks/useReportLocations';
 import type { PublicReport } from '../../../types/reports';
 import './ReportsMap.css';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 
 interface ReportsProps {
   reports: PublicReport[];
@@ -12,6 +12,8 @@ interface ReportsProps {
 export function ReportsMap({ reports }: ReportsProps) {
   const { locations, isLoading, hasError } = useReportLocations(reports);
   const navigate = useNavigate();
+  const { pathname, search, hash } = useLocation();
+  const fromDirectory = `${pathname}${search}${hash}`;
   const isMobile = window.innerWidth <= 768;
 
   return (
@@ -83,7 +85,10 @@ export function ReportsMap({ reports }: ReportsProps) {
           return (
             <CircleMarker
               eventHandlers={{
-                click: () => navigate(`/pets/${report.petReportId}`),
+                click: () =>
+                  navigate(`/pets/${report.petReportId}`, {
+                    state: { fromDirectory },
+                  }),
               }}
               key={report.petReportId}
               center={[
