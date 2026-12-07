@@ -37,9 +37,10 @@ describe('ReportPetPage', () => {
     expect(
       screen.getByRole('heading', { name: 'Report a Pet: FOUND' }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole('link', { name: /Found Pet/i }),
-    ).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: /Found Pet/i })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
 
     expect(screen.getByLabelText('Pet Name (optional)')).toHaveValue('');
   });
@@ -71,16 +72,13 @@ describe('ReportPetPage', () => {
     signedIn();
     const { user } = renderApp('/report-pet?type=lost');
 
-    await user.selectOptions(
-      await screen.findByLabelText('Pet Type (required)'),
-      'DOG',
-    );
+    await user.click(await screen.findByLabelText('Pet Type (required)'));
+    await user.click(screen.getByRole('option', { name: 'Dog' }));
     await user.type(screen.getByLabelText('Color (required)'), 'Brown');
-    await user.selectOptions(screen.getByLabelText('Size (required)'), 'SMALL');
-    await user.selectOptions(
-      screen.getByLabelText('Gender (required)'),
-      'MALE',
-    );
+    await user.click(await screen.findByLabelText('Size (required)'));
+    await user.click(screen.getByRole('option', { name: 'Small' }));
+    await user.click(await screen.findByLabelText('Gender (required)'));
+    await user.click(screen.getByRole('option', { name: 'Male' }));
 
     fireEvent.change(screen.getByLabelText('Date Lost (required)'), {
       target: { value: '2026-10-20' },
@@ -149,16 +147,13 @@ describe('ReportPetPage', () => {
     signedIn();
     const { user } = renderApp('/report-pet?type=found');
 
-    await user.selectOptions(
-      await screen.findByLabelText('Pet Type (required)'),
-      'DOG',
-    );
+    await user.click(await screen.findByLabelText('Pet Type (required)'));
+    await user.click(screen.getByRole('option', { name: 'Dog' }));
     await user.type(screen.getByLabelText('Color (required)'), 'Brown');
-    await user.selectOptions(screen.getByLabelText('Size (required)'), 'SMALL');
-    await user.selectOptions(
-      screen.getByLabelText('Gender (required)'),
-      'MALE',
-    );
+    await user.click(await screen.findByLabelText('Size (required)'));
+    await user.click(screen.getByRole('option', { name: 'Small' }));
+    await user.click(await screen.findByLabelText('Gender (required)'));
+    await user.click(screen.getByRole('option', { name: 'Male' }));
 
     fireEvent.change(screen.getByLabelText('Date Found (required)'), {
       target: { value: '2026-10-20' },
@@ -222,17 +217,14 @@ describe('ReportPetPage', () => {
     signedIn();
     const { user } = renderApp('/report-pet?type=lost');
 
-    await user.selectOptions(
-      await screen.findByLabelText('Pet Type (required)'),
-      'DOG',
-    );
+    await user.click(await screen.findByLabelText('Pet Type (required)'));
+    await user.click(screen.getByRole('option', { name: 'Dog' }));
 
     await user.type(screen.getByLabelText('Color (required)'), 'Brown');
-    await user.selectOptions(screen.getByLabelText('Size (required)'), 'SMALL');
-    await user.selectOptions(
-      screen.getByLabelText('Gender (required)'),
-      'MALE',
-    );
+    await user.click(await screen.findByLabelText('Size (required)'));
+    await user.click(screen.getByRole('option', { name: 'Small' }));
+    await user.click(await screen.findByLabelText('Gender (required)'));
+    await user.click(screen.getByRole('option', { name: 'Male' }));
 
     fireEvent.change(screen.getByLabelText('Date Lost (required)'), {
       target: { value: '2026-10-20' },
@@ -302,22 +294,16 @@ describe('ReportPetPage', () => {
       signedIn();
       const { user } = renderApp('/report-pet?type=lost');
 
-      await user.selectOptions(
-        await screen.findByLabelText('Pet Type (required)'),
-        'DOG',
-      );
+      await user.click(await screen.findByLabelText('Pet Type (required)'));
+      await user.click(screen.getByRole('option', { name: 'Dog' }));
 
       await user.type(screen.getByLabelText('Color (required)'), 'Golden');
 
-      await user.selectOptions(
-        screen.getByLabelText('Size (required)'),
-        'MEDIUM',
-      );
+      await user.click(await screen.findByLabelText('Size (required)'));
+      await user.click(screen.getByRole('option', { name: 'Medium' }));
 
-      await user.selectOptions(
-        screen.getByLabelText('Gender (required)'),
-        'FEMALE',
-      );
+      await user.click(await screen.findByLabelText('Gender (required)'));
+      await user.click(screen.getByRole('option', { name: 'Female' }));
 
       fireEvent.change(screen.getByLabelText('Date Lost (required)'), {
         target: { value: '2026-10-20' },
@@ -359,7 +345,7 @@ describe('ReportPetPage', () => {
       expect((uploadedPhotos[0] as File).name).toBe('bella.jpg');
       expect((uploadedPhotos[0] as File).type).toBe('image/jpeg');
     } finally {
-      fetchSpy.mockRestore();
+      fetchSpy?.mockRestore();
       URL.createObjectURL = originalCreateObjectURL;
       URL.revokeObjectURL = originalRevokeObjectURL;
     }

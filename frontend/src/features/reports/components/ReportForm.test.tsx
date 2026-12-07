@@ -42,16 +42,13 @@ describe('ReportForm', () => {
     const user = userEvent.setup();
     render(<ReportForm reportType="LOST" onSubmit={mockSubmit} />);
 
-    await user.selectOptions(
-      screen.getByLabelText('Pet Type (required)'),
-      'DOG',
-    );
+    await user.click(screen.getByLabelText('Pet Type (required)'));
+    await user.click(screen.getByRole('option', { name: 'Dog' }));
     await user.type(screen.getByLabelText('Color (required)'), 'Brown');
-    await user.selectOptions(screen.getByLabelText('Size (required)'), 'SMALL');
-    await user.selectOptions(
-      screen.getByLabelText('Gender (required)'),
-      'MALE',
-    );
+    await user.click(screen.getByLabelText('Size (required)'));
+    await user.click(screen.getByRole('option', { name: 'Small' }));
+    await user.click(screen.getByLabelText('Gender (required)'));
+    await user.click(screen.getByRole('option', { name: 'Male' }));
 
     fireEvent.change(screen.getByLabelText('Date Lost (required)'), {
       target: { value: '2026-10-20' },
@@ -80,16 +77,13 @@ describe('ReportForm', () => {
     const user = userEvent.setup();
     render(<ReportForm reportType="LOST" onSubmit={mockSubmit} />);
 
-    await user.selectOptions(
-      screen.getByLabelText('Pet Type (required)'),
-      'DOG',
-    );
+    await user.click(screen.getByLabelText('Pet Type (required)'));
+    await user.click(screen.getByRole('option', { name: 'Dog' }));
     await user.type(screen.getByLabelText('Color (required)'), 'Brown');
-    await user.selectOptions(screen.getByLabelText('Size (required)'), 'SMALL');
-    await user.selectOptions(
-      screen.getByLabelText('Gender (required)'),
-      'MALE',
-    );
+    await user.click(screen.getByLabelText('Size (required)'));
+    await user.click(screen.getByRole('option', { name: 'Small' }));
+    await user.click(screen.getByLabelText('Gender (required)'));
+    await user.click(screen.getByRole('option', { name: 'Male' }));
 
     fireEvent.change(screen.getByLabelText('Date Lost (required)'), {
       target: { value: '2026-10-20' },
@@ -158,17 +152,14 @@ describe('ReportForm', () => {
     const user = userEvent.setup();
     render(<ReportForm reportType="LOST" onSubmit={mockSubmit} />);
 
-    await user.selectOptions(
-      screen.getByLabelText('Pet Type (required)'),
-      'DOG',
-    );
+    await user.click(screen.getByLabelText('Pet Type (required)'));
+    await user.click(screen.getByRole('option', { name: 'Dog' }));
 
     await user.type(screen.getByLabelText('Color (required)'), 'Brown');
-    await user.selectOptions(screen.getByLabelText('Size (required)'), 'SMALL');
-    await user.selectOptions(
-      screen.getByLabelText('Gender (required)'),
-      'MALE',
-    );
+    await user.click(screen.getByLabelText('Size (required)'));
+    await user.click(screen.getByRole('option', { name: 'Small' }));
+    await user.click(screen.getByLabelText('Gender (required)'));
+    await user.click(screen.getByRole('option', { name: 'Male' }));
 
     fireEvent.change(screen.getByLabelText('Date Lost (required)'), {
       target: { value: '2099-01-01' },
@@ -196,19 +187,13 @@ describe('ReportForm', () => {
       const user = userEvent.setup();
       render(<ReportForm reportType="LOST" onSubmit={mockSubmit} />);
 
-      await user.selectOptions(
-        screen.getByLabelText('Pet Type (required)'),
-        'DOG',
-      );
+      await user.click(screen.getByLabelText('Pet Type (required)'));
+      await user.click(screen.getByRole('option', { name: 'Dog' }));
       await user.type(screen.getByLabelText('Color (required)'), 'Golden');
-      await user.selectOptions(
-        screen.getByLabelText('Size (required)'),
-        'MEDIUM',
-      );
-      await user.selectOptions(
-        screen.getByLabelText('Gender (required)'),
-        'FEMALE',
-      );
+      await user.click(screen.getByLabelText('Size (required)'));
+      await user.click(screen.getByRole('option', { name: 'Medium' }));
+      await user.click(screen.getByLabelText('Gender (required)'));
+      await user.click(screen.getByRole('option', { name: 'Female' }));
       fireEvent.change(screen.getByLabelText('Date Lost (required)'), {
         target: { value: '2026-10-20' },
       });

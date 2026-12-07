@@ -64,10 +64,14 @@ describe('UpdateReportPage', () => {
     expect(screen.getByLabelText('Pet Name (optional)')).toHaveValue('Gera');
     expect(screen.getByLabelText('Breed (optional)')).toHaveValue('Sphynx');
 
-    expect(screen.getByLabelText('Pet Type (required)')).toHaveValue('CAT');
+    expect(screen.getByLabelText('Pet Type (required)')).toHaveTextContent(
+      'Cat',
+    );
     expect(screen.getByLabelText('Color (required)')).toHaveValue('Gray');
-    expect(screen.getByLabelText('Size (required)')).toHaveValue('SMALL');
-    expect(screen.getByLabelText('Gender (required)')).toHaveValue('FEMALE');
+    expect(screen.getByLabelText('Size (required)')).toHaveTextContent('Small');
+    expect(screen.getByLabelText('Gender (required)')).toHaveTextContent(
+      'Female',
+    );
 
     expect(
       screen.getByLabelText('Distinctive Features (optional)'),
