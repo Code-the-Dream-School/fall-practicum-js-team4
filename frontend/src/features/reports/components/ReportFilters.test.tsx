@@ -23,39 +23,41 @@ describe('ReportFilters', () => {
   it('1. shows separate report type and status filters', () => {
     renderFilters();
 
-    expect(screen.getByRole('combobox', { name: 'Report type' })).toHaveValue(
-      '',
-    );
-    expect(screen.getByRole('combobox', { name: 'Report status' })).toHaveValue(
-      '',
-    );
+    expect(
+      screen.getByRole('button', { name: 'Report type: All reports' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Report status: All statuses' }),
+    ).toBeInTheDocument();
   });
 
-  it.each(['LOST', 'FOUND'])(
-    '2. calls onChange with report type %s',
-    async (type) => {
-      const { user, onChange } = renderFilters();
-      await user.selectOptions(
-        screen.getByRole('combobox', { name: 'Report type' }),
-        type,
-      );
+  it.each([
+    ['LOST', 'Lost'],
+    ['FOUND', 'Found'],
+  ])('2. calls onChange with report type %s', async (type, label) => {
+    const { user, onChange } = renderFilters();
 
-      expect(onChange).toHaveBeenCalledExactlyOnceWith({ type });
-    },
-  );
+    await user.click(
+      screen.getByRole('button', { name: 'Report type: All reports' }),
+    );
+    await user.click(screen.getByRole('option', { name: label }));
 
-  it.each(['ACTIVE', 'REUNITED'])(
-    '3. calls onChange with status %s',
-    async (status) => {
-      const { user, onChange } = renderFilters();
-      await user.selectOptions(
-        screen.getByRole('combobox', { name: 'Report status' }),
-        status,
-      );
+    expect(onChange).toHaveBeenCalledExactlyOnceWith({ type });
+  });
 
-      expect(onChange).toHaveBeenCalledExactlyOnceWith({ status });
-    },
-  );
+  it.each([
+    ['ACTIVE', 'Active'],
+    ['REUNITED', 'Reunited'],
+  ])('3. calls onChange with status %s', async (status, label) => {
+    const { user, onChange } = renderFilters();
+
+    await user.click(
+      screen.getByRole('button', { name: 'Report status: All statuses' }),
+    );
+    await user.click(screen.getByRole('option', { name: label }));
+
+    expect(onChange).toHaveBeenCalledExactlyOnceWith({ status });
+  });
 
   it('4. clears the status when All statuses is selected', async () => {
     const onChange = vi.fn();
@@ -70,10 +72,10 @@ describe('ReportFilters', () => {
       />,
     );
 
-    await user.selectOptions(
-      screen.getByRole('combobox', { name: 'Report status' }),
-      '',
+    await user.click(
+      screen.getByRole('button', { name: 'Report status: Reunited' }),
     );
+    await user.click(screen.getByRole('option', { name: 'All statuses' }));
 
     expect(onChange).toHaveBeenCalledExactlyOnceWith({
       status: undefined,
@@ -93,10 +95,8 @@ describe('ReportFilters', () => {
       />,
     );
 
-    await user.selectOptions(
-      screen.getByRole('combobox', { name: 'Report type' }),
-      '',
-    );
+    await user.click(screen.getByRole('button', { name: 'Report type: Lost' }));
+    await user.click(screen.getByRole('option', { name: 'All reports' }));
 
     expect(onChange).toHaveBeenCalledExactlyOnceWith({
       type: undefined,
@@ -114,10 +114,10 @@ describe('ReportFilters', () => {
     );
 
     expect(
-      screen.queryByRole('combobox', { name: 'Report type' }),
+      screen.queryByRole('button', { name: /^Report type:/ }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole('combobox', { name: 'Report status' }),
+      screen.queryByRole('button', { name: /^Report status:/ }),
     ).not.toBeInTheDocument();
   });
 });

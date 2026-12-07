@@ -52,7 +52,7 @@ describe('ReportsDirectoryPage', () => {
     expect(link).toHaveAttribute('href', '/pets/1');
     expect(screen.getByText('Lost')).toBeInTheDocument();
     expect(screen.getByText(/Oct 30, 2026/)).toBeInTheDocument();
-    expect(screen.getByText('ID: #1')).toBeInTheDocument();
+    expect(screen.queryByText('ID: #1')).not.toBeInTheDocument();
   });
 
   it('shows an empty state without its own report button', async () => {
@@ -216,15 +216,15 @@ describe('Searching and filtering a directory', () => {
     await screen.findByRole('heading', { name: 'Shadow' });
     expect(petNames()).toEqual(['Biscuit', 'Oliver', 'Shadow']);
 
-    await user.selectOptions(
-      screen.getByRole('combobox', { name: 'Pet type' }),
-      'Dogs',
+    await user.click(
+      screen.getByRole('button', { name: 'Pet type: All pet types' }),
     );
+    await user.click(screen.getByRole('option', { name: 'Dogs' }));
     await screen.findByText('2 lost pets match your filters');
-    await user.selectOptions(
-      screen.getByRole('combobox', { name: 'Sort by' }),
-      'Oldest first',
+    await user.click(
+      screen.getByRole('button', { name: 'Sort by: Newest first' }),
     );
+    await user.click(screen.getByRole('option', { name: 'Oldest first' }));
 
     await vi.waitFor(() => expect(petNames()).toEqual(['Shadow', 'Biscuit']));
     expect(Object.fromEntries(requests.at(-1)!)).toEqual({
@@ -244,16 +244,16 @@ describe('Searching and filtering a directory', () => {
       screen.getByRole('button', { name: 'Remove filter: “shepherd”' }),
     );
     expect(searchBox()).toHaveValue('');
-    expect(screen.getByRole('combobox', { name: 'Size' })).toHaveDisplayValue(
-      'Large',
-    );
+    expect(
+      screen.getByRole('button', { name: 'Size: Large' }),
+    ).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Clear all filters' }));
 
     await screen.findByText('3 lost pets');
-    expect(screen.getByRole('combobox', { name: 'Size' })).toHaveDisplayValue(
-      'All sizes',
-    );
+    expect(
+      screen.getByRole('button', { name: 'Size: All sizes' }),
+    ).toBeInTheDocument();
     expect(screen.queryByText('Active filters:')).not.toBeInTheDocument();
   });
 
@@ -514,10 +514,10 @@ describe('Moving between pages', () => {
       status: 'ACTIVE',
     });
 
-    await user.selectOptions(
-      screen.getByRole('combobox', { name: 'Pet type' }),
-      'Dogs',
+    await user.click(
+      screen.getByRole('button', { name: 'Pet type: All pet types' }),
     );
+    await user.click(screen.getByRole('option', { name: 'Dogs' }));
     await screen.findByText(
       'Showing 1–6 of 45 lost pets matching your filters',
     );
@@ -533,10 +533,10 @@ describe('Moving between pages', () => {
       'Showing 7–12 of 45 lost pets matching your filters',
     );
 
-    await user.selectOptions(
-      screen.getByRole('combobox', { name: 'Pet type' }),
-      'Dogs',
+    await user.click(
+      screen.getByRole('button', { name: 'Pet type: All pet types' }),
     );
+    await user.click(screen.getByRole('option', { name: 'Dogs' }));
 
     await screen.findByText(
       'Showing 1–6 of 45 lost pets matching your filters',
