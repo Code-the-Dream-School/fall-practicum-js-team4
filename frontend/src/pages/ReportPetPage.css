@@ -233,6 +233,7 @@
   border-radius: 0.75rem;
   background: var(--report-accent);
   color: var(--report-on-accent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--report-accent) 35%, transparent);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -242,8 +243,7 @@
 }
 
 .report-pet-page__card form button[type='submit']:hover:not(:disabled) {
-  box-shadow: 0 0 22px
-    color-mix(in srgb, var(--report-accent) 35%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--report-accent) 45%, transparent);
 }
 
 .report-pet-page__card form button[type='submit']:focus-visible {
@@ -254,6 +254,7 @@
 .report-pet-page__card form button[type='submit']:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+  box-shadow: none;
 }
 
 .report-pet-page__card form p[role='alert'] {
@@ -304,4 +305,10 @@
   height: 100%;
   object-fit: cover;
   object-position: center 25%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .report-pet-page__card form button[type='submit'] {
+    transition: none;
+  }
 }
