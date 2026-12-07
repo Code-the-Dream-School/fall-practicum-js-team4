@@ -64,14 +64,34 @@ function ReportContent({
     : isLost
       ? PATHS.lostPets
       : PATHS.foundPets;
+  const sourcePages = [
+    { path: PATHS.home, label: 'Home' },
+    { path: PATHS.profile, label: 'My Reports' },
+    { path: PATHS.lostPets, label: 'Lost Pets' },
+    { path: PATHS.foundPets, label: 'Found Pets' },
+    { path: PATHS.reunitedPets, label: 'Reunited Pets' },
+  ];
+
   const fromDirectory = state?.fromDirectory;
 
+  const sourcePage =
+    typeof fromDirectory === 'string'
+      ? sourcePages.find(
+          ({ path }) =>
+            fromDirectory === path ||
+            fromDirectory.startsWith(`${path}?`) ||
+            fromDirectory.startsWith(`${path}#`),
+        )
+      : undefined;
+
   const backToDirectory =
-    typeof fromDirectory === 'string' &&
-    (fromDirectory === directoryPath ||
-      fromDirectory.startsWith(`${directoryPath}?`))
+    sourcePage && typeof fromDirectory === 'string'
       ? fromDirectory
       : directoryPath;
+
+  const backLabel =
+    sourcePage?.label ??
+    (isReunited ? 'Reunited Pets' : isLost ? 'Lost Pets' : 'Found Pets');
 
   const petName = reportTitle(report);
 
@@ -83,7 +103,7 @@ function ReportContent({
     <article className="pet-details-page">
       {successMessage && <p role="status">{successMessage}</p>}
       <Link to={backToDirectory} className="pet-details__back">
-        ← Back to {isReunited ? 'Reunited' : isLost ? 'Lost' : 'Found'} Pets
+        ← Back to {backLabel}
       </Link>
 
       <header className="pet-details__header">
