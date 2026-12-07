@@ -600,4 +600,61 @@ describe('PetDetailsPage', () => {
       await screen.findByRole('link', { name: 'Luna' }),
     ).toBeInTheDocument();
   });
+
+  it.each([
+    { source: PATHS.home, label: 'Home' },
+    { source: PATHS.profile, label: 'My Reports' },
+    { source: '/?type=LOST&page=2#recently-reported', label: 'Home' },
+    { source: '/lost-pets?petType=DOG&page=2', label: 'Lost Pets' },
+    { source: '/found-pets?sort=oldest', label: 'Found Pets' },
+    { source: '/reunited-pets#results', label: 'Reunited Pets' },
+  ])(
+    'returns to $label using the complete source URL $source',
+    async ({ source, label }) => {
+      server.use(
+        http.get(`${API}/api/reports/:id/public`, () =>
+          successResponse(testReports[0]),
+        ),
+      );
+      renderApp({
+        pathname: PATHS.petDetails('1'),
+        state: { fromDirectory: source },
+      });
+
+      await screen.findByRole('heading', { name: 'Biscuit', level: 1 });
+
+      expect(
+        screen.getByRole('link', { name: `← Back to ${label}` }),
+      ).toHaveAttribute('href', source);
+    },
+  );
+
+  it.each([
+    '/unknown',
+    '/lost-pets-lost',
+    'https://pets.com',
+    'pets.com',
+    '',
+    null,
+    123,
+  ])(
+    'falls back to the directory for an unsupported source %s',
+    async (source) => {
+      server.use(
+        http.get(`${API}/api/reports/:id/public`, () =>
+          successResponse(testReports[0]),
+        ),
+      );
+      renderApp({
+        pathname: PATHS.petDetails('1'),
+        state: { fromDirectory: source },
+      });
+
+      await screen.findByRole('heading', { name: 'Biscuit', level: 1 });
+
+      expect(
+        screen.getByRole('link', { name: '← Back to Lost Pets' }),
+      ).toHaveAttribute('href', PATHS.lostPets);
+    },
+  );
 });

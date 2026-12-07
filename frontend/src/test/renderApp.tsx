@@ -5,8 +5,16 @@ import { AppRoutes } from '../AppRoutes';
 import { AuthProvider } from '../context/AuthProvider';
 import { QueryProvider } from '../app/QueryProvider';
 
-// Renders the whole app (auth + routes) starting at `path`
-export const renderApp = (path = '/') => {
+type AppEntry =
+  | string
+  | {
+      pathname: string;
+      search?: string;
+      hash?: string;
+      state?: { fromDirectory?: unknown };
+    };
+// Renders the whole app (auth + routes) starting at given URL and optional route state
+export const renderApp = (path: AppEntry = '/') => {
   const user = userEvent.setup();
   render(
     <AuthProvider>
