@@ -1,6 +1,5 @@
 import type { CSSProperties } from 'react';
 import { Link, NavLink } from 'react-router';
-import { Icon } from '../Icon';
 import { useAuth } from '../../context/useAuth';
 import { PATHS } from '../../app/paths';
 import { buttonStyles, colors, layout } from '../../styles/theme';
@@ -17,16 +16,6 @@ const navLinkStyle = ({ isActive }: { isActive: boolean }): CSSProperties => ({
   color: isActive ? colors.text : colors.textMuted,
   backgroundColor: isActive ? colors.surface : 'transparent',
 });
-
-const iconButtonStyle: CSSProperties = {
-  display: 'flex',
-  padding: 8,
-  background: 'none',
-  border: 'none',
-  borderRadius: layout.radius,
-  color: colors.textMuted,
-  cursor: 'pointer',
-};
 
 const avatarStyle: CSSProperties = {
   width: 32,
@@ -111,15 +100,6 @@ export function Navbar({ isMobile }: NavbarProps) {
 
           {status === 'authenticated' && user && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              {!isMobile && (
-                <button
-                  type="button"
-                  aria-label="Notifications"
-                  style={iconButtonStyle}
-                >
-                  <Icon name="notifications" />
-                </button>
-              )}
               <Link
                 to={PATHS.profile}
                 aria-label={`Profile (${user.name})`}

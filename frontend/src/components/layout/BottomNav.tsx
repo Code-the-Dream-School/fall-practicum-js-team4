@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { NavLink } from 'react-router';
+import { NavLink, useLocation } from 'react-router';
 import { Icon } from '../Icon';
 import { PATHS } from '../../app/paths';
 import { colors, layout } from '../../styles/theme';
@@ -18,9 +18,16 @@ const tabStyle = ({ isActive }: { isActive: boolean }): CSSProperties => ({
 });
 
 export function BottomNav() {
+  const { pathname } = useLocation();
+  const hideFab =
+    pathname === PATHS.reportPet ||
+    pathname === PATHS.login ||
+    pathname === PATHS.register ||
+    /^\/pets\/[^/]+\/edit\/?$/.test(pathname);
+
   return (
     <>
-      <CreateReportMenu variant="fab" />
+      {!hideFab && <CreateReportMenu variant="fab" />}
 
       <nav
         aria-label="Mobile navigation"
@@ -33,7 +40,7 @@ export function BottomNav() {
           height: layout.bottomNavHeight,
           display: 'flex',
           alignItems: 'center',
-          backgroundColor: colors.surface,
+          backgroundColor: colors.bg,
           borderTop: `1px solid ${colors.border}`,
         }}
       >

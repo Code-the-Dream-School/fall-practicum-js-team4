@@ -2,6 +2,7 @@
   display: grid;
   gap: 12px;
   transition: opacity 200ms;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 /* A new search is loading: dim the old results */
@@ -33,7 +34,7 @@
   padding: 12px 24px;
   border-radius: 8px;
   background-color: var(--accent);
-  box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 40%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 35%, transparent);
   color: var(--color-on-primary);
   font-size: 14px;
   font-weight: 700;
@@ -57,7 +58,7 @@
 
 .directory-cta:hover,
 .directory-cta:focus-visible {
-  box-shadow: 0 0 32px color-mix(in srgb, var(--accent) 65%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 45%, transparent);
   transform: scale(1.02);
 }
 

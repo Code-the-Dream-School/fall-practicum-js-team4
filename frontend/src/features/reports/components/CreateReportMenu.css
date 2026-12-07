@@ -12,7 +12,8 @@
   border: none;
   border-radius: 8px;
   background-color: var(--color-primary);
-  box-shadow: 0 0 16px color-mix(in srgb, var(--color-primary) 35%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--color-primary) 35%, transparent);
+  transition: box-shadow 200ms;
   color: var(--color-on-primary);
   font-family: inherit;
   font-size: 14px;
@@ -23,7 +24,7 @@
 
 .create-report-menu__trigger:hover,
 .create-report-menu__trigger[aria-expanded='true'] {
-  box-shadow: 0 0 24px color-mix(in srgb, var(--color-primary) 55%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--color-primary) 45%, transparent);
 }
 
 .create-report-menu__trigger:focus-visible {
@@ -53,7 +54,6 @@
   border-radius: 6px;
   color: var(--color-on-surface);
   font-size: 14px;
-  font-weight: 600;
   text-decoration: none;
 }
 
@@ -75,6 +75,18 @@
   );
 }
 
+.create-report-menu__item--lost:hover {
+  color: var(--color-primary-text);
+}
+
+.create-report-menu__item--found:hover {
+  color: var(--color-secondary-text);
+}
+
+.create-report-menu__list:hover .create-report-menu__item:not(:hover) {
+  background-color: transparent;
+}
+
 /* Navbar: the menu opens below the button */
 .create-report-menu--navbar .create-report-menu__list {
   top: calc(100% + 8px);
@@ -87,19 +99,25 @@
    the menu opens above it */
 .create-report-menu--fab {
   position: fixed;
-  right: 16px;
-  bottom: calc(64px + 16px);
+  right: 12px;
+  bottom: 76px;
   z-index: 60;
 }
 
 .create-report-menu--fab .create-report-menu__trigger {
-  width: 56px;
-  height: 56px;
+  width: 48px;
+  height: 48px;
   padding: 0;
   border-radius: 50%;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
 }
 
 .create-report-menu--fab .create-report-menu__list {
   bottom: calc(100% + 8px);
+}
+
+/* disable transitions if user prefers reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .create-report-menu__trigger {
+    transition: none;
+  }
 }

@@ -8,6 +8,7 @@ export interface PaginationProps {
   // e.g. while the next page loads, so a double click doesn't skip a page
   disabled?: boolean;
   ariaLabel?: string;
+  tone?: 'lost' | 'found' | 'reunited';
 }
 
 type PageItem = number | 'ellipsis-start' | 'ellipsis-end';
@@ -50,6 +51,7 @@ export function Pagination({
   onPageChange,
   disabled = false,
   ariaLabel = 'Pagination',
+  tone = 'lost',
 }: PaginationProps) {
   if (totalPages <= 1) {
     return null;
@@ -58,7 +60,7 @@ export function Pagination({
   const items = getPageItems(page, totalPages);
 
   return (
-    <div className="pagination">
+    <div className={`pagination pagination--${tone}`}>
       <nav className="pagination__controls" aria-label={ariaLabel}>
         <button
           type="button"

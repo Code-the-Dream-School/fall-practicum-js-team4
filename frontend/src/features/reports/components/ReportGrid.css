@@ -1,6 +1,6 @@
 .report-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   margin: 0;
   padding: 0;
@@ -29,6 +29,7 @@
   flex-direction: column;
   height: 100%;
   padding: 14px;
+  min-width: 0;
   border: 1px solid var(--border-soft);
   border-radius: 16px;
   background-color: color-mix(
@@ -53,8 +54,12 @@
 .report-card:focus-within {
   border-color: color-mix(in srgb, var(--accent) 50%, transparent);
   background-color: var(--color-surface-low);
-  box-shadow: 0 12px 36px color-mix(in srgb, var(--accent) 20%, transparent);
+  box-shadow: 0 12px 36px color-mix(in srgb, var(--accent) 25%, transparent);
   transform: translateY(-4px);
+}
+
+.report-card:hover {
+  z-index: 10;
 }
 .report-card:has(.report-card__link:focus-visible) {
   outline: 2px solid var(--accent);
@@ -116,9 +121,7 @@
   padding: 2px 8px;
   border-radius: 999px;
   background-color: color-mix(in srgb, var(--accent) 90%, transparent);
-  box-shadow:
-    0 0 6px var(--status-color),
-    0 0 14px color-mix(in srgb, var(--status-color) 60%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 30%, transparent);
   color: var(--on-accent);
   font-size: 12px;
   font-weight: 700;
@@ -138,32 +141,13 @@
   }
 }
 
-.report-card__id {
-  position: absolute;
-  z-index: 1;
-  right: 8px;
-  bottom: 6px;
-  padding: 2px 6px;
-  border: 1px solid var(--border-soft);
-  border-radius: 4px;
-  background-color: color-mix(
-    in srgb,
-    var(--color-surface-lowest) 90%,
-    transparent
-  );
-  color: var(--color-secondary-text);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 12px;
-  line-height: 16px;
-  backdrop-filter: blur(12px);
-}
-
 .report-card__body {
   display: flex;
   flex: 1;
   flex-direction: column;
   gap: 4px;
   padding-top: 10px;
+  min-width: 0;
 }
 
 .report-card__heading {
@@ -250,6 +234,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  min-width: 0;
 }
 .report-card__fact strong {
   color: var(--color-on-surface);
@@ -314,8 +299,29 @@
   color: var(--color-on-secondary);
 }
 .report-card__sighting:disabled {
+  background-color: color-mix(
+    in srgb,
+    var(--color-secondary) 10%,
+    var(--color-surface-lowest)
+  );
+  color: var(--color-secondary-text);
+  box-shadow: none;
+  opacity: 0.75;
+  cursor: default;
+  border: 1px dashed color-mix(in srgb, var(--color-secondary) 30%, transparent);
+}
+
+.report-card__sighting-wrapper {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  min-width: 0;
   cursor: not-allowed;
-  opacity: 0.6;
+}
+
+.report-card__sighting-wrapper > .report-card__sighting {
+  width: 100%;
+  pointer-events: none;
 }
 
 .report-card__heading .report-card__title {
@@ -347,6 +353,39 @@
 
 .report-card--reunited:hover .report-card__link {
   color: var(--color-success);
+}
+
+.report-card__tooltip {
+  position: absolute;
+  right: 0;
+  top: auto;
+  bottom: calc(100% + 8px);
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background-color: var(--color-surface-high);
+  border: 1px solid var(--border-soft);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 45%);
+  color: var(--color-on-surface);
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+
+.report-card__tooltip .material-symbols-outlined {
+  font-size: 14px;
+}
+
+.report-card__sighting-wrapper:hover .report-card__tooltip {
+  opacity: 1;
+  visibility: visible;
 }
 
 .reports-empty {

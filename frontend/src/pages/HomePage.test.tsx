@@ -71,38 +71,38 @@ describe('HomePage filters', () => {
     expect(requests.mock.lastCall?.[0]).not.toHaveProperty('status');
   });
 
-  it.each(['ACTIVE', 'REUNITED'])(
-    '2. requests only the selected status %s',
-    async (status) => {
-      const { user, requests } = renderHome();
+  it.each([
+    ['ACTIVE', 'Active'],
+    ['REUNITED', 'Reunited'],
+  ])('2. requests only the selected status %s', async (status, label) => {
+    const { user, requests } = renderHome();
 
-      await screen.findByText('No recent reports yet.');
-      await user.selectOptions(
-        screen.getByRole('combobox', { name: 'Report status' }),
-        status,
+    await screen.findByText('No recent reports yet.');
+    await user.click(
+      screen.getByRole('button', { name: 'Report status: All statuses' }),
+    );
+    await user.click(screen.getByRole('option', { name: label }));
+    await waitFor(() => {
+      expect(requests).toHaveBeenLastCalledWith(
+        expect.objectContaining({ status }),
       );
-      await waitFor(() => {
-        expect(requests).toHaveBeenLastCalledWith(
-          expect.objectContaining({ status }),
-        );
-      });
+    });
 
-      expect(requests.mock.lastCall?.[0]).not.toHaveProperty('includeReunited');
-    },
-  );
+    expect(requests.mock.lastCall?.[0]).not.toHaveProperty('includeReunited');
+  });
 
   it('3. combines report type and status filters', async () => {
     const { user, requests } = renderHome();
 
     await screen.findByText('No recent reports yet.');
-    await user.selectOptions(
-      screen.getByRole('combobox', { name: 'Report type' }),
-      'LOST',
+    await user.click(
+      screen.getByRole('button', { name: 'Report type: All reports' }),
     );
-    await user.selectOptions(
-      screen.getByRole('combobox', { name: 'Report status' }),
-      'REUNITED',
+    await user.click(screen.getByRole('option', { name: 'Lost' }));
+    await user.click(
+      screen.getByRole('button', { name: 'Report status: All statuses' }),
     );
+    await user.click(screen.getByRole('option', { name: 'Reunited' }));
     await waitFor(() => {
       expect(requests).toHaveBeenLastCalledWith(
         expect.objectContaining({
@@ -118,17 +118,20 @@ describe('HomePage filters', () => {
 
     await screen.findByText('No recent reports yet.');
 
-    const statusSelect = screen.getByRole('combobox', {
-      name: 'Report status',
-    });
+    await user.click(
+      screen.getByRole('button', { name: 'Report status: All statuses' }),
+    );
+    await user.click(screen.getByRole('option', { name: 'Reunited' }));
 
-    await user.selectOptions(statusSelect, 'REUNITED');
     await waitFor(() => {
       expect(requests).toHaveBeenLastCalledWith(
         expect.objectContaining({ status: 'REUNITED' }),
       );
     });
-    await user.selectOptions(statusSelect, '');
+    await user.click(
+      screen.getByRole('button', { name: 'Report status: Reunited' }),
+    );
+    await user.click(screen.getByRole('option', { name: 'All statuses' }));
     await waitFor(() => {
       expect(requests).toHaveBeenLastCalledWith(
         expect.objectContaining({ includeReunited: 'true' }),
@@ -150,15 +153,15 @@ describe('HomePage filters', () => {
 
     await screen.findByRole('button', { name: 'Next page' });
 
-    await user.selectOptions(
-      screen.getByRole('combobox', { name: 'Report type' }),
-      'LOST',
+    await user.click(
+      screen.getByRole('button', { name: 'Report type: All reports' }),
     );
+    await user.click(screen.getByRole('option', { name: 'Lost' }));
 
-    await user.selectOptions(
-      screen.getByRole('combobox', { name: 'Report status' }),
-      'REUNITED',
+    await user.click(
+      screen.getByRole('button', { name: 'Report status: All statuses' }),
     );
+    await user.click(screen.getByRole('option', { name: 'Reunited' }));
 
     await waitFor(() => {
       expect(requests).toHaveBeenLastCalledWith(

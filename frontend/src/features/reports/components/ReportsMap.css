@@ -33,7 +33,7 @@
   margin: 8px 0 0;
   font-size: 14px;
   line-height: 1.5;
-  color: #9ce5ff;
+  color: var(--color-secondary-text);
 }
 
 .report-map-marker--lost {
@@ -91,6 +91,23 @@
 
 .reports-map .leaflet-control-attribution a {
   color: #5ac2e5;
+}
+
+.reports-map .leaflet-control-zoom {
+  border: 1px solid var(--color-surface-high);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 30%);
+}
+
+.reports-map .leaflet-control-zoom a {
+  background-color: var(--color-surface-low);
+  color: var(--color-on-surface);
+  border-bottom-color: var(--color-surface-high);
+}
+
+.reports-map .leaflet-control-zoom a:hover,
+.reports-map .leaflet-control-zoom a:focus-visible {
+  background-color: var(--color-surface-high);
+  color: var(--color-secondary);
 }
 
 @media (max-width: 1024px) {

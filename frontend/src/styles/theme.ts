@@ -1,17 +1,17 @@
 import type { CSSProperties } from 'react';
 
 export const colors = {
-  bg: '#0f172a',
-  surface: '#1e293b',
-  border: '#334155',
-  text: '#f1f5f9',
-  textMuted: '#94a3b8',
-  lost: '#f97316',
-  found: '#06b6d4',
-  success: '#10b981',
+  bg: 'var(--color-background)',
+  surface: 'var(--color-surface)',
+  border: 'var(--color-surface-high)',
+  text: 'var(--color-on-surface)',
+  textMuted: 'var(--color-on-surface-variant)',
+  lost: 'var(--color-primary)',
+  found: 'var(--color-secondary)',
+  success: 'var(--color-success)',
   // Error states: "wait / temporary" and "failed"
   warning: '#f59e0b',
-  danger: '#f87171',
+  danger: 'var(--color-error)',
 } as const;
 
 export const layout = {
@@ -41,13 +41,13 @@ export const buttonStyles = {
     ...buttonBase,
     border: '1px solid transparent',
     backgroundColor: colors.lost,
-    color: '#fff',
+    color: 'var(--color-on-primary)',
   },
   found: {
     ...buttonBase,
     border: '1px solid transparent',
     backgroundColor: colors.found,
-    color: colors.bg,
+    color: 'var(--color-on-secondary)',
   },
   outline: {
     ...buttonBase,

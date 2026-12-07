@@ -24,6 +24,12 @@ export function ReportsMap({ reports }: ReportsProps) {
       <MapContainer
         center={[39.8283, -98.5795]}
         zoom={isMobile ? 3 : 4}
+        minZoom={3}
+        maxBounds={[
+          [-85.05112878, -Infinity],
+          [85.05112878, Infinity],
+        ]}
+        maxBoundsViscosity={1}
         scrollWheelZoom={false}
         className="reports-map"
       >
