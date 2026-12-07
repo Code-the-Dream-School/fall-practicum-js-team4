@@ -11,12 +11,6 @@
   padding-bottom: 24px;
 }
 
-@media (max-width: 768px) {
-  .analytics-dashboard {
-    padding-bottom: 84px;
-  }
-}
-
 .analytics-header {
   display: flex;
   flex-direction: column;
@@ -298,8 +292,7 @@
     color-mix(in srgb, var(--color-primary) 78%, black),
     var(--color-primary)
   );
-  box-shadow: 0 0 12px
-    color-mix(in srgb, var(--color-primary) 28%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--color-primary) 28%, transparent);
 }
 
 .bar-chart__fill--found {
@@ -318,15 +311,18 @@
     var(--color-success-container),
     var(--color-success)
   );
-  box-shadow: 0 0 12px
-    color-mix(in srgb, var(--color-success) 28%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--color-success) 28%, transparent);
 }
 
 .bar-chart__fill--closed {
   background: linear-gradient(
     90deg,
     var(--color-surface-high),
-    color-mix(in srgb, var(--color-on-surface-variant) 55%, var(--color-surface-high))
+    color-mix(
+      in srgb,
+      var(--color-on-surface-variant) 55%,
+      var(--color-surface-high)
+    )
   );
 }
 
@@ -387,8 +383,7 @@
     var(--color-success)
   );
   border-radius: 9999px;
-  box-shadow: 0 0 14px
-    color-mix(in srgb, var(--color-success) 40%, transparent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--color-success) 40%, transparent);
   transition: width 0.8s ease-out;
 }
 

@@ -20,7 +20,10 @@ const tabStyle = ({ isActive }: { isActive: boolean }): CSSProperties => ({
 export function BottomNav() {
   const { pathname } = useLocation();
   const hideFab =
-    pathname === PATHS.reportPet || /^\/pets\/[^/]+\/edit\/?$/.test(pathname);
+    pathname === PATHS.reportPet ||
+    pathname === PATHS.login ||
+    pathname === PATHS.register ||
+    /^\/pets\/[^/]+\/edit\/?$/.test(pathname);
 
   return (
     <>
