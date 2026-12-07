@@ -306,8 +306,9 @@
   );
   color: var(--color-secondary-text);
   box-shadow: none;
-  opacity: 1;
+  opacity: 0.75;
   cursor: default;
+  border: 1px dashed color-mix(in srgb, var(--color-secondary) 30%, transparent);
 }
 
 .report-card__sighting-wrapper {
@@ -315,7 +316,7 @@
   z-index: 3;
   display: flex;
   min-width: 0;
-  cursor: default;
+  cursor: not-allowed;
 }
 
 .report-card__sighting-wrapper > .report-card__sighting {
@@ -357,15 +358,17 @@
 .report-card__tooltip {
   position: absolute;
   right: 0;
-  top: calc(100% + 8px);
-  bottom: auto;
+  top: auto;
+  bottom: calc(100% + 8px);
   z-index: 4;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 8px 12px;
-  background-color: transparent;
-  color: var(--color-primary-text);
+  background-color: var(--color-surface-high);
+  border: 1px solid var(--border-soft);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 45%);
+  color: var(--color-on-surface);
   border-radius: 8px;
   font-size: 12px;
   line-height: 16px;
