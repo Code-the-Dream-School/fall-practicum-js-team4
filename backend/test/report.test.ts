@@ -1181,7 +1181,7 @@ describe("GET /api/reports/:id/public", () => {
     });
   });
 
-  it("allows another signed-in user to view only public fields (200)", async () => {
+  it("shows contact info to another signed-in user on an ACTIVE report (200)", async () => {
     const otherAgent = request.agent(app);
 
     await otherAgent.post("/api/auth/register").send({
@@ -1194,8 +1194,40 @@ describe("GET /api/reports/:id/public", () => {
 
     expect(res.status).toBe(200);
     expect(res.body.data.petReportId).toBe(reportId);
-    expect(res.body.data).not.toHaveProperty("contactInfo");
+    expect(res.body.data.contactInfo).toBe("private-owner@example.com");
     expect(res.body.data).not.toHaveProperty("userId");
+    expect(res.header["cache-control"]).toBe("private, no-store");
+  });
+
+  it("hides contact info from signed-in users once the report is REUNITED", async () => {
+    const updated = await ownerAgent.patch(`/api/reports/${reportId}`).send({ status: "REUNITED" });
+
+    expect(updated.status).toBe(200);
+
+    const otherAgent = request.agent(app);
+
+    await otherAgent.post("/api/auth/register").send({
+      name: "Another User",
+      email: "other-viewer@example.com",
+      password: "password123!",
+    });
+
+    const res = await otherAgent.get(`/api/reports/${reportId}/public`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.status).toBe("REUNITED");
+    expect(res.body.data).not.toHaveProperty("contactInfo");
+  });
+
+  it("treats an invalid session cookie as a guest (200, no contact info)", async () => {
+    const res = await request(app)
+      .get(`/api/reports/${reportId}/public`)
+      .set("Cookie", "token=garbage");
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.petReportId).toBe(reportId);
+    expect(res.body.data).not.toHaveProperty("contactInfo");
+    expect(res.headers["cache-control"]).not.toBe("private, no-store");
   });
 
   it("returns 404 when the report does not exist", async () => {
