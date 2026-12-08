@@ -35,7 +35,11 @@ function ContactSection({
   if (status !== 'authenticated') {
     content = (
       <p>
-        <Link to={PATHS.login} state={{ from: location }}>
+        <Link
+          to={PATHS.login}
+          state={{ from: location }}
+          className="pet-details__contact-link"
+        >
           Sign in
         </Link>{' '}
         to view contact info.
@@ -61,7 +65,7 @@ function ContactSection({
   }
 
   return (
-    <section className="pet-details__card">
+    <section className="pet-details__card pet-details__full-width">
       <h2>{title}</h2>
       {content}
     </section>
