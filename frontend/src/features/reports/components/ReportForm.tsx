@@ -286,7 +286,9 @@ export function ReportForm({
           placeholder="Email address or phone number"
           aria-invalid={Boolean(errors.contactInfo)}
           aria-describedby={
-            errors.contactInfo ? 'report-contact-info-error' : undefined
+            errors.contactInfo
+              ? 'report-contact-info-hint report-contact-info-error'
+              : 'report-contact-info-hint'
           }
           {...register('contactInfo', {
             maxLength: {
@@ -295,6 +297,10 @@ export function ReportForm({
             },
           })}
         />
+        <p id="report-contact-info-hint" className="report-form_hint">
+          Visible to signed-in users while the report is active, so{' '}
+          {reportType === 'LOST' ? 'finders' : "the pet's owner"} can reach you.
+        </p>
         {errors.contactInfo && (
           <p id="report-contact-info-error" role="alert">
             {errors.contactInfo.message}
