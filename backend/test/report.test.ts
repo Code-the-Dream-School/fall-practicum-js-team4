@@ -1197,6 +1197,7 @@ describe("GET /api/reports/:id/public", () => {
     expect(res.body.data.contactInfo).toBe("private-owner@example.com");
     expect(res.body.data).not.toHaveProperty("userId");
     expect(res.header["cache-control"]).toBe("private, no-store");
+    expect(res.headers.vary).toMatch(/Cookie/);
   });
 
   it("hides contact info from signed-in users once the report is REUNITED", async () => {
@@ -1228,6 +1229,7 @@ describe("GET /api/reports/:id/public", () => {
     expect(res.body.data.petReportId).toBe(reportId);
     expect(res.body.data).not.toHaveProperty("contactInfo");
     expect(res.headers["cache-control"]).not.toBe("private, no-store");
+    expect(res.headers.vary).toMatch(/Cookie/);
   });
 
   it("returns 404 when the report does not exist", async () => {

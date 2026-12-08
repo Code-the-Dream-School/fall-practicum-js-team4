@@ -568,7 +568,8 @@ paths:
         coordinates, or Cloudinary publicId. Signing in is optional: for a signed-in
         visitor on an ACTIVE report, the response also includes the reporter's
         `contactInfo` and is sent with `Cache-Control: private, no-store`. Guests
-        and REUNITED reports never get `contactInfo`. Reports that do not exist or have status CLOSED return 404.
+        and REUNITED reports never get `contactInfo`. Responses always include
+        `Vary: Cookie`, since they depend on the session cookie. Reports that do not exist or have status CLOSED return 404.
       security:
         - {}
         - cookieAuth: []

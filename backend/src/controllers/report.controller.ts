@@ -21,6 +21,7 @@ export const getPublicReportById = async (req: Request, res: Response) => {
     includeContact: Boolean(req.user),
   });
 
+  res.vary("Cookie");
   // With contact info the response is personal: never cache it in a browser or CDN
   if (req.user) res.set("Cache-Control", "private, no-store");
 
