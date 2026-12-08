@@ -139,20 +139,27 @@ export const listReports = async ({
   };
 };
 
-export const getPublicReportById = async (petReportId: number) => {
+// Contact details go only to signed-in visitors, and only while the report is ACTIVE
+export const getPublicReportById = async (
+  petReportId: number,
+  { includeContact = false }: { includeContact?: boolean } = {},
+) => {
   const report = await prisma.petReport.findFirst({
     where: {
       petReportId,
       status: { in: ["ACTIVE", "REUNITED"] },
     },
-    select: PUBLIC_REPORT_SELECT,
+    select: { ...PUBLIC_REPORT_SELECT, contactInfo: true },
   });
 
   if (!report) {
     throw new AppError(404, "NOT_FOUND", "Report not found");
   }
 
-  return report;
+  const { contactInfo, ...publicFields } = report;
+  return includeContact && report.status === "ACTIVE"
+    ? { ...publicFields, contactInfo }
+    : publicFields;
 };
 
 // files: uploaded photos from multer ([] for JSON requests)

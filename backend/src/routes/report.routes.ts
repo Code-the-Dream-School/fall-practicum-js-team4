@@ -6,7 +6,7 @@ import requireAuth from "../middleware/requireAuth";
 import asyncHandler from "../utils/asyncHandler";
 import AppError from "../utils/AppError";
 import { photoUpload } from "../middleware/photoUpload";
-import { optionalAuth } from "../middleware/optionalAuth";
+import optionalAuth from "../middleware/optionalAuth";
 
 import {
   closeReportSchema,
