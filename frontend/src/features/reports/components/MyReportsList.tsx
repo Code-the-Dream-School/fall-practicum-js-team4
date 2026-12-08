@@ -146,6 +146,7 @@ function MyReportCard({ report, onReunited, onClosed }: MyReportCardProps) {
       <div className="my-report-card__actions">
         <Link
           to={PATHS.petDetails(String(report.petReportId))}
+          state={{ fromDirectory: PATHS.profile }}
           className="my-report-card__view"
           aria-label={`View report for ${title}`}
         >

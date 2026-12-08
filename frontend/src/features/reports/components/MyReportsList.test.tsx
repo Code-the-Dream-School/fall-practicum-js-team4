@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/react';
-import { http } from 'msw';
+import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { API, errorResponse, server, signedIn } from '../../../test/server';
 import { renderApp } from '../../../test/renderApp';
@@ -253,6 +253,42 @@ describe('My reports on the profile page', () => {
     ).toBeInTheDocument();
     expect(
       within(await card('Rex')).getByText('• Dog • Male'),
+    ).toBeInTheDocument();
+  });
+
+  it('returns to My Reports after opening report details', async () => {
+    signedIn();
+    mockMyReports([milo]);
+
+    server.use(
+      http.get(`${API}/api/reports/${milo.petReportId}`, () =>
+        HttpResponse.json({ success: true, data: milo }),
+      ),
+    );
+    const { user } = renderApp('/profile');
+
+    await user.click(
+      within(await card('Milo')).getByRole('link', {
+        name: 'View report for Milo',
+      }),
+    );
+    expect(
+      await screen.findByRole('heading', { name: 'Milo', level: 1 }),
+    ).toBeInTheDocument();
+
+    const backLink = screen.getByRole('link', { name: /Back to My Reports/ });
+
+    expect(backLink).toHaveAttribute('href', '/profile');
+
+    await user.click(backLink);
+
+    expect(
+      await screen.findByRole('heading', { name: 'My Reports', level: 2 }),
+    ).toBeInTheDocument();
+    expect(
+      within(await card('Milo')).getByRole('link', {
+        name: 'View report for Milo',
+      }),
     ).toBeInTheDocument();
   });
 });
