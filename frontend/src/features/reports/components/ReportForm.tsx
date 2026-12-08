@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import type { ReportType } from '../../../types/reports';
 import { PhotoUpload } from './PhotoUpload';
 import { LocationFields } from './LocationFields';
-
+import { FilterSelect } from './FilterSelect';
 interface ReportFormProps {
   reportType: ReportType;
   initialValues?: Partial<ReportFormValues>;
@@ -52,6 +52,7 @@ export function ReportForm({
   const form = useForm<ReportFormValues>({ defaultValues: initialValues });
   const {
     register,
+    control,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = form;
@@ -96,26 +97,32 @@ export function ReportForm({
       </div>
       <div>
         <label htmlFor="report-pet-type">Pet Type (required)</label>
-        <select
-          id="report-pet-type"
-          aria-required="true"
-          aria-invalid={Boolean(errors.petType)}
-          aria-describedby={
-            errors.petType ? 'report-pet-type-error' : undefined
-          }
-          defaultValue=""
-          {...register('petType', {
-            required: 'Pet type is required',
-          })}
-        >
-          <option value="" disabled>
-            Select a pet
-          </option>
-          <option value="DOG">Dog</option>
-          <option value="CAT">Cat</option>
-          <option value="BIRD">Bird</option>
-          <option value="OTHER">Other</option>
-        </select>
+        <Controller
+          name="petType"
+          control={control}
+          rules={{ required: 'Pet type is required' }}
+          render={({ field }) => (
+            <FilterSelect<ReportFormValues['petType']>
+              id="report-pet-type"
+              name={field.name}
+              label="Pet Type (required)"
+              placeholder="Select a pet"
+              value={field.value}
+              options={[
+                { value: 'DOG', label: 'Dog' },
+                { value: 'CAT', label: 'Cat' },
+                { value: 'BIRD', label: 'Bird' },
+                { value: 'OTHER', label: 'Other' },
+              ]}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              inputRef={field.ref}
+              required
+              invalid={Boolean(errors.petType)}
+              describedBy={errors.petType ? 'report-pet-type-error' : undefined}
+            />
+          )}
+        />
         {errors.petType && (
           <p id="report-pet-type-error" role="alert">
             {errors.petType.message}
@@ -148,23 +155,31 @@ export function ReportForm({
       </div>
       <div>
         <label htmlFor="report-size">Size (required)</label>
-        <select
-          id="report-size"
-          aria-required="true"
-          aria-invalid={Boolean(errors.size)}
-          aria-describedby={errors.size ? 'report-size-error' : undefined}
-          defaultValue=""
-          {...register('size', {
-            required: 'Size is required',
-          })}
-        >
-          <option value="" disabled>
-            Select a size
-          </option>
-          <option value="SMALL">Small</option>
-          <option value="MEDIUM">Medium</option>
-          <option value="LARGE">Large</option>
-        </select>
+        <Controller
+          name="size"
+          control={control}
+          rules={{ required: 'Size is required' }}
+          render={({ field }) => (
+            <FilterSelect<ReportFormValues['size']>
+              id="report-size"
+              name={field.name}
+              label="Size (required)"
+              placeholder="Select a size"
+              value={field.value}
+              options={[
+                { value: 'SMALL', label: 'Small' },
+                { value: 'MEDIUM', label: 'Medium' },
+                { value: 'LARGE', label: 'Large' },
+              ]}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              inputRef={field.ref}
+              required
+              invalid={Boolean(errors.size)}
+              describedBy={errors.size ? 'report-size-error' : undefined}
+            />
+          )}
+        />
         {errors.size && (
           <p id="report-size-error" role="alert">
             {errors.size.message}
@@ -173,23 +188,31 @@ export function ReportForm({
       </div>
       <div>
         <label htmlFor="report-gender">Gender (required)</label>
-        <select
-          id="report-gender"
-          aria-required="true"
-          aria-invalid={Boolean(errors.gender)}
-          aria-describedby={errors.gender ? 'report-gender-error' : undefined}
-          defaultValue=""
-          {...register('gender', {
-            required: 'Gender is required',
-          })}
-        >
-          <option value="" disabled>
-            Select a gender
-          </option>
-          <option value="MALE">Male</option>
-          <option value="FEMALE">Female</option>
-          <option value="UNKNOWN">Unknown</option>
-        </select>
+        <Controller
+          name="gender"
+          control={control}
+          rules={{ required: 'Gender is required' }}
+          render={({ field }) => (
+            <FilterSelect<ReportFormValues['gender']>
+              id="report-gender"
+              name={field.name}
+              label="Gender (required)"
+              placeholder="Select a gender"
+              value={field.value}
+              options={[
+                { value: 'MALE', label: 'Male' },
+                { value: 'FEMALE', label: 'Female' },
+                { value: 'UNKNOWN', label: 'Unknown' },
+              ]}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              inputRef={field.ref}
+              required
+              invalid={Boolean(errors.gender)}
+              describedBy={errors.gender ? 'report-gender-error' : undefined}
+            />
+          )}
+        />
         {errors.gender && (
           <p id="report-gender-error" role="alert">
             {errors.gender.message}

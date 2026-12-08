@@ -1,5 +1,5 @@
-import { useEffect, useId, useRef, useState } from 'react';
-import type { FormEvent, KeyboardEvent } from 'react';
+import { useEffect, useState } from 'react';
+import type { FormEvent } from 'react';
 import { Icon } from '../../../components/Icon';
 import type { ReportFilters as Filters } from '../../../types/reports';
 import {
@@ -14,6 +14,7 @@ import {
 } from '../filters';
 import './ReportFilters.css';
 import { useMediaQuery } from '../../../hooks/useMediaQuery';
+import { FilterSelect } from './FilterSelect';
 
 // Wait this long after the last keystroke before searching
 export const SEARCH_DELAY_MS = 300;
@@ -27,166 +28,6 @@ interface ReportFiltersProps {
   hideSizeAndGender?: boolean;
   showReportType?: boolean;
   showStatus?: boolean;
-}
-
-interface FilterSelectProps<T extends string> {
-  label: string;
-  allLabel?: string;
-  value: T | undefined;
-  options: { value: T; label: string }[];
-  onChange: (value: T | undefined) => void;
-}
-
-function FilterSelect<T extends string>({
-  label,
-  allLabel,
-  value,
-  options,
-  onChange,
-}: FilterSelectProps<T>) {
-  const [isOpen, setIsOpen] = useState(false);
-  const listId = useId();
-  const rootRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const optionRefs = useRef<(HTMLLIElement | null)[]>([]);
-  const items: { value: T | undefined; label: string }[] = [
-    ...(allLabel ? [{ value: undefined, label: allLabel }] : []),
-    ...options,
-  ];
-  const selectedIndex = items.findIndex((item) => item.value === value);
-  const selectedLabel = items[selectedIndex]?.label ?? label;
-
-  // Closing the list when clicking outside
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handlePointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-    document.addEventListener('pointerdown', handlePointerDown);
-
-    return () => {
-      document.removeEventListener('pointerdown', handlePointerDown);
-    };
-  }, [isOpen]);
-
-  // Focus on the selected option upon opening
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const index = selectedIndex >= 0 ? selectedIndex : 0;
-    optionRefs.current[index]?.focus();
-  }, [isOpen, selectedIndex]);
-
-  // Selecting an option and closing with focus restoration
-  const closeAndFocusTrigger = () => {
-    setIsOpen(false);
-    triggerRef.current?.focus();
-  };
-
-  const selectOption = (index: number) => {
-    const item = items[index];
-    if (!item) return;
-
-    onChange(item.value);
-    closeAndFocusTrigger();
-  };
-
-  // Handle keyboard navigation and selection in the dropdown
-  const handleListKeyDown = (event: KeyboardEvent<HTMLUListElement>) => {
-    const current = optionRefs.current.findIndex(
-      (option) => option === document.activeElement,
-    );
-
-    const focusOption = (index: number) => {
-      event.preventDefault();
-      optionRefs.current[index]?.focus();
-    };
-
-    switch (event.key) {
-      case 'ArrowDown':
-        focusOption((current + 1) % items.length);
-        break;
-      case 'ArrowUp':
-        focusOption((current - 1 + items.length) % items.length);
-        break;
-      case 'Home':
-        focusOption(0);
-        break;
-      case 'End':
-        focusOption(items.length - 1);
-        break;
-      case 'Enter':
-      case ' ':
-        event.preventDefault();
-        selectOption(current);
-        break;
-      case 'Escape':
-        event.preventDefault();
-        event.stopPropagation();
-        closeAndFocusTrigger();
-        break;
-    }
-  };
-
-  return (
-    <div
-      ref={rootRef}
-      className="report-filters__select"
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) {
-          setIsOpen(false);
-        }
-      }}
-    >
-      <button
-        ref={triggerRef}
-        type="button"
-        className="report-filters__trigger"
-        aria-label={`${label}: ${selectedLabel}`}
-        aria-haspopup="listbox"
-        aria-expanded={isOpen}
-        aria-controls={isOpen ? listId : undefined}
-        onClick={() => setIsOpen((open) => !open)}
-        onKeyDown={(event) => {
-          if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-            event.preventDefault();
-            setIsOpen(true);
-          }
-        }}
-      >
-        <span>{selectedLabel}</span>
-        <Icon name="expand_more" />
-      </button>
-      {isOpen && (
-        <ul
-          id={listId}
-          role="listbox"
-          aria-label={label}
-          className="report-filters__options"
-          onKeyDown={handleListKeyDown}
-        >
-          {items.map((item, index) => (
-            <li
-              key={item.value ?? 'all'}
-              ref={(element) => {
-                optionRefs.current[index] = element;
-              }}
-              role="option"
-              aria-selected={item.value === value}
-              tabIndex={-1}
-              className="report-filters__option"
-              onClick={() => selectOption(index)}
-            >
-              {item.label}
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
 }
 
 export function ReportFilters({
