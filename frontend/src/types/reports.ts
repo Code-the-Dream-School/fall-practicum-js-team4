@@ -86,6 +86,7 @@ export interface PublicReport {
   size: PetSize;
   gender: PetGender;
   distinctiveFeatures: string | null;
+  contactInfo?: string | null;
   eventDate: string;
   createdAt: string;
   location: ReportLocation | null;
