@@ -11,7 +11,7 @@ type AppEntry =
       pathname: string;
       search?: string;
       hash?: string;
-      state?: { fromDirectory?: unknown };
+      state?: { fromDirectory?: unknown; from?: unknown };
     };
 // Renders the whole app (auth + routes) starting at given URL and optional route state
 export const renderApp = (path: AppEntry = '/') => {

@@ -19,6 +19,7 @@ describe('ReportForm', () => {
 
     expect(screen.getByLabelText('Pet Type (required)')).toBeInTheDocument();
     expect(screen.getByLabelText('Date Lost (required)')).toBeInTheDocument();
+    expect(screen.getByText(/so finders can reach you/i)).toBeInTheDocument();
   });
 
   it('renders required fields for a found report', () => {
@@ -26,6 +27,9 @@ describe('ReportForm', () => {
 
     expect(screen.getByLabelText('Pet Type (required)')).toBeInTheDocument();
     expect(screen.getByLabelText('Date Found (required)')).toBeInTheDocument();
+    expect(
+      screen.getByText(/so the pet's owner can reach you/i),
+    ).toBeInTheDocument();
   });
 
   it('prevents submission when required fields are missing', async () => {

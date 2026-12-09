@@ -62,15 +62,17 @@ export function LoginPage() {
   const from = fromLocation
     ? `${fromLocation.pathname}${fromLocation.search}`
     : DEFAULT_REDIRECT;
+  // Keep that page's own state too
+  const fromState = fromLocation?.state ?? null;
 
   useEffect(() => {
     if (!signedInUser) return;
     const id = setTimeout(
-      () => navigate(from, { replace: true }),
+      () => navigate(from, { replace: true, state: fromState }),
       REDIRECT_DELAY_MS,
     );
     return () => clearTimeout(id);
-  }, [signedInUser, from, navigate]);
+  }, [signedInUser, from, fromState, navigate]);
 
   const onSubmit = async (values: LoginInput) => {
     if (googleActive || signedInUser) return;
@@ -114,7 +116,7 @@ export function LoginPage() {
   }
   // Already signed in before opening this page
   if (status === 'authenticated' && !signedInUser) {
-    return <Navigate to={from} replace />;
+    return <Navigate to={from} replace state={fromState} />;
   }
 
   const busy = isSubmitting || signedInUser !== null || googleActive;

@@ -16,6 +16,62 @@ import { getReportDetailsForViewer } from '../services/reportApi';
 import type { PublicReport } from '../types/reports';
 import './PetDetailsPage.css';
 
+function ContactSection({
+  report,
+  isOwner,
+}: {
+  report: PublicReport;
+  isOwner: boolean;
+}) {
+  const { status } = useAuth();
+  const location = useLocation();
+
+  if (report.status !== 'ACTIVE') return null;
+
+  const title =
+    report.reportType === 'LOST' ? 'Contact the owner' : 'Contact the finder';
+
+  let content;
+  if (status !== 'authenticated') {
+    content = (
+      <p>
+        <Link
+          to={PATHS.login}
+          state={{ from: location }}
+          className="pet-details__contact-link"
+        >
+          Sign in
+        </Link>{' '}
+        to view contact info.
+      </p>
+    );
+  } else if (report.contactInfo) {
+    content = (
+      <>
+        <p className="pet-details__contact">{report.contactInfo}</p>
+        {isOwner && (
+          <p className="pet-details__hint">Visible to signed-in users.</p>
+        )}
+      </>
+    );
+  } else {
+    content = (
+      <p>
+        {isOwner
+          ? "You didn't add contact info."
+          : "The reporter didn't leave contact info."}
+      </p>
+    );
+  }
+
+  return (
+    <section className="pet-details__card pet-details__full-width">
+      <h2>{title}</h2>
+      {content}
+    </section>
+  );
+}
+
 function ReportContent({
   report,
   isOwner,
@@ -201,6 +257,7 @@ function ReportContent({
             </div>
           </dl>
         </section>
+        <ContactSection report={report} isOwner={isOwner} />
       </div>
     </article>
   );

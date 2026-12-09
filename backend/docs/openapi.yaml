@@ -564,10 +564,15 @@ paths:
       summary: Get public details of an active or reunited pet report
       description: >-
         Allows anonymous visitors to retrieve a lost or found
-        report with status ACTIVE or REUNITED by ID. Returns only public-safe fields, 
-        excluding userId, contactInfo, exact coordinates, and Cloudinary publicId.
-        Reports that do not exist or have status CLOSED return 404.
-      security: []
+        report with status ACTIVE or REUNITED by ID. Returns only public-safe fields: never userId, exact
+        coordinates, or Cloudinary publicId. Signing in is optional: for a signed-in
+        visitor on an ACTIVE report, the response also includes the reporter's
+        `contactInfo` and is sent with `Cache-Control: private, no-store`. Guests
+        and REUNITED reports never get `contactInfo`. Responses always include
+        `Vary: Cookie`, since they depend on the session cookie. Reports that do not exist or have status CLOSED return 404.
+      security:
+        - {}
+        - cookieAuth: []
 
       parameters:
         - name: id
@@ -1335,6 +1340,14 @@ components:
         distinctiveFeatures:
           type: string
           nullable: true
+        contactInfo:
+          type: string
+          maxLength: 255
+          nullable: true
+          description: >-
+            How to reach the reporter, as they entered it. Returned only by
+            GET /api/reports/{id}/public, for signed-in visitors on ACTIVE reports;
+            omitted otherwise. Null when the reporter didn't leave contact info.
         eventDate:
           type: string
           format: date-time

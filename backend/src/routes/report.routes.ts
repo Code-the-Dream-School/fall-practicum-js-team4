@@ -6,6 +6,8 @@ import requireAuth from "../middleware/requireAuth";
 import asyncHandler from "../utils/asyncHandler";
 import AppError from "../utils/AppError";
 import { photoUpload } from "../middleware/photoUpload";
+import optionalAuth from "../middleware/optionalAuth";
+
 import {
   closeReportSchema,
   createReportSchema,
@@ -54,6 +56,7 @@ router.get(
 router.get(
   "/:id/public",
   validate(reportIdParamSchema, "params"),
+  optionalAuth,
   asyncHandler(controller.getPublicReportById),
 );
 router.get(

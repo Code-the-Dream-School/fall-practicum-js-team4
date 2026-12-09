@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react';
 import { delay, http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { renderApp } from '../test/renderApp';
+import { PATHS } from '../app/paths';
 import {
   API,
   errorResponse,
@@ -9,6 +10,7 @@ import {
   signedIn,
   testPassword,
   testUser,
+  testReports,
 } from '../test/server';
 
 // The success message stays up for a second before redirecting
@@ -298,13 +300,72 @@ describe('LoginPage', () => {
       const { user } = renderApp('/login');
 
       await fillForm(user);
-      await user.click(
-        screen.getByRole('checkbox', { name: /remember me/i }),
-      );
+      await user.click(screen.getByRole('checkbox', { name: /remember me/i }));
       await submit(user);
 
       await screen.findByText(/welcome back, sam/i);
       expect(bodies[0]).toMatchObject({ rememberMe: false });
+    });
+
+    it('keeps the page state when returning after login (Pet Details back link)', async () => {
+      const source = '/found-pets?sort=oldest';
+      server.use(
+        // Signed-in non-owner: the owner endpoint refuses, the page falls back to public
+        http.get(`${API}/api/reports/:id`, () =>
+          errorResponse(403, 'FORBIDDEN'),
+        ),
+        http.get(`${API}/api/reports/:id/public`, () =>
+          HttpResponse.json({ success: true, data: testReports[0] }),
+        ),
+      );
+      const { user } = renderApp({
+        pathname: PATHS.login,
+        state: {
+          from: {
+            pathname: PATHS.petDetails('1'),
+            search: '',
+            state: { fromDirectory: source },
+          },
+        },
+      });
+
+      await fillForm(user);
+      await submit(user);
+
+      expect(
+        await screen.findByRole(
+          'link',
+          { name: '← Back to Found Pets' },
+          REDIRECT,
+        ),
+      ).toHaveAttribute('href', source);
+    });
+
+    it('keeps the page state for a user who is already signed in', async () => {
+      const source = '/lost-pets?petType=DOG&page=2';
+      signedIn();
+      server.use(
+        http.get(`${API}/api/reports/:id`, () =>
+          errorResponse(403, 'FORBIDDEN'),
+        ),
+        http.get(`${API}/api/reports/:id/public`, () =>
+          HttpResponse.json({ success: true, data: testReports[0] }),
+        ),
+      );
+      renderApp({
+        pathname: PATHS.login,
+        state: {
+          from: {
+            pathname: PATHS.petDetails('1'),
+            search: '',
+            state: { fromDirectory: source },
+          },
+        },
+      });
+
+      expect(
+        await screen.findByRole('link', { name: '← Back to Lost Pets' }),
+      ).toHaveAttribute('href', source);
     });
   });
 

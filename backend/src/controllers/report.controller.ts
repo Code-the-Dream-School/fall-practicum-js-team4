@@ -17,7 +17,13 @@ export const listReports = async (req: Request, res: Response) => {
 
 export const getPublicReportById = async (req: Request, res: Response) => {
   const { id } = req.params as unknown as ReportIdParam;
-  const report = await reportService.getPublicReportById(id);
+  const report = await reportService.getPublicReportById(id, {
+    includeContact: Boolean(req.user),
+  });
+
+  res.vary("Cookie");
+  // With contact info the response is personal: never cache it in a browser or CDN
+  if (req.user) res.set("Cache-Control", "private, no-store");
 
   res.json({
     success: true,

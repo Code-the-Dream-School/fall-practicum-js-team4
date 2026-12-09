@@ -657,4 +657,63 @@ describe('PetDetailsPage', () => {
       ).toHaveAttribute('href', PATHS.lostPets);
     },
   );
+  describe('contact section', () => {
+    const asNonOwner = (report: PublicReport) => {
+      signedIn();
+      server.use(
+        http.get(`${API}/api/reports/:id`, () =>
+          errorResponse(403, 'FORBIDDEN'),
+        ),
+        http.get(`${API}/api/reports/:id/public`, () =>
+          successResponse(report),
+        ),
+      );
+    };
+
+    it('asks a guest to sign in to view contact info', async () => {
+      server.use(
+        http.get(`${API}/api/reports/:id/public`, () =>
+          successResponse(testReports[0]),
+        ),
+      );
+      renderApp(PATHS.petDetails('1'));
+
+      expect(
+        await screen.findByRole('heading', { name: 'Contact the owner' }),
+      ).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute(
+        'href',
+        PATHS.login,
+      );
+    });
+
+    it("shows the reporter's contact info to a signed-in user", async () => {
+      asNonOwner({ ...testReports[0], contactInfo: '555-0100' });
+      renderApp(PATHS.petDetails('1'));
+
+      expect(await screen.findByText('555-0100')).toBeInTheDocument();
+      expect(
+        screen.queryByRole('link', { name: 'Sign in' }),
+      ).not.toBeInTheDocument();
+    });
+
+    it('says so when the reporter left no contact info', async () => {
+      asNonOwner({ ...testReports[0], contactInfo: null });
+      renderApp(PATHS.petDetails('1'));
+
+      expect(
+        await screen.findByText("The reporter didn't leave contact info."),
+      ).toBeInTheDocument();
+    });
+
+    it('is not shown on a REUNITED report', async () => {
+      asNonOwner(reunitedReport);
+      renderApp(PATHS.petDetails('233'));
+
+      await screen.findByRole('heading', { name: 'Luna', level: 1 });
+      expect(
+        screen.queryByRole('heading', { name: /contact the/i }),
+      ).not.toBeInTheDocument();
+    });
+  });
 });
